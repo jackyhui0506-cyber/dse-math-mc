@@ -284,7 +284,7 @@ const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", v
   Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:{groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}}, sort:"order", expLang:null, err:"" };
 const HWT={
  zh:{hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
-  remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。",
+  remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdLine:"直線",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。寫完一劃停住不放約 0.7 秒，會自動變直線。",
   newHw:"＋ 新增練習",hwName:"練習名稱",hwClasses:"派發班別",hwTopics:"課題（不揀 = 全部）",hwYears:"年份（不揀 = 全部）",hwCount:"題目數目",hwLimit:"限時（分鐘，留空 = 不限時）",hwStart:"開放日期",hwDue:"截止日期",
   hwPick:"自動抽題",hwSel:"已選題目",hwPrev:"預覽",hwSwap:"換題",hwDel:"刪除",hwAdd:"加入",hwSearchPh:"手動加題：輸入年份、題號或關鍵字",hwSearch:"搜尋",hwSave:"儲存並派發",hwCancel:"取消",
   hwEmpty:"未有練習。按「＋ 新增練習」開始。",hwCQ:"題數",hwCLimit:"限時",hwCCreated:"建立日期",hwCStart:"開放",hwCDue:"截止",hwCDone:"已交/應交",hwCAvg:"平均分",hwRes:"成績",hwEdit:"編輯",
@@ -296,7 +296,7 @@ const HWT={
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
  en:{hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
-  remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down.",
+  remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdLine:"Line",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down. Hold still for 0.7s at the end of a stroke to snap it into a straight line.",
   newHw:"+ New assignment",hwName:"Title",hwClasses:"Classes",hwTopics:"Topics (none = all)",hwYears:"Years (none = all)",hwCount:"Number of questions",hwLimit:"Time limit (minutes, blank = none)",hwStart:"Opens on",hwDue:"Due date",
   hwPick:"Pick at random",hwSel:"Selected questions",hwPrev:"Preview",hwSwap:"Swap",hwDel:"Delete",hwAdd:"Add",hwSearchPh:"Add manually: year, question number or keyword",hwSearch:"Search",hwSave:"Save and assign",hwCancel:"Cancel",
   hwEmpty:"No assignments yet. Press “+ New assignment”.",hwCQ:"Questions",hwCLimit:"Time limit",hwCCreated:"Created",hwCStart:"Opens",hwCDue:"Due",hwCDone:"Submitted/Total",hwCAvg:"Average",hwRes:"Results",hwEdit:"Edit",
@@ -482,7 +482,7 @@ function vQuiz(){
     ${helpBlock(q,Z.pick)}<button class="btn" id="next" style="margin-top:10px">${Z.i+1<Z.list.length?t("next"):t("finish")}</button></div>`:"";
   return `<div class="card qbar"><b>${t("qOf",Z.i+1,Z.list.length)}</b><div class="seg">${seg}</div><span class="mut small">${t("corr",c,Z.res.length)}</span>
     <a href="#" id="chg" style="color:var(--pri);font-weight:600;font-size:14px;text-decoration:none">${t("change")}</a></div>
-  <div class="qgrid"><div class="card"><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
+  <div class="qgrid"><div class="card"><button class="btn soft" data-board style="float:right;padding:6px 12px;font-size:13px">${hT("bdOpen")}</button><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
     <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}</div><div>${side}</div></div>`;
 }
 function vDone(){
@@ -557,13 +557,13 @@ function vTimed(){
     <a href="#" id="chg" style="color:var(--pri);font-weight:600;font-size:14px;text-decoration:none">${t("quit")}</a>
     <button class="btn" id="submit" style="padding:9px 20px">${t("submit")}</button></div>
   ${Z.confirm?`<div class="confirm"><b>${t("confirmQ",n-na)}</b><button class="btn" id="yes" style="padding:8px 18px">${t("yesSubmit")}</button><button class="btn soft" id="keep" style="padding:8px 18px">${t("keep")}</button></div>`:""}
-  <div class="qgrid"><div class="card"><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
+  <div class="qgrid"><div class="card"><button class="btn soft" data-board style="float:right;padding:6px 12px;font-size:13px">${hT("bdOpen")}</button><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
     <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn soft" id="prev" ${Z.i?"":"disabled"}>${t("prev")}</button><button class="btn soft" id="nextT" ${Z.i<n-1?"":"disabled"}>${t("next")}</button></div></div>
    <div class="card"><h3>${t("qNav")}</h3><div class="nav" style="margin-top:12px">${nav}</div></div></div>`;
 }
 function submitQuiz(auto){
-  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true; Z.auto=auto;
+  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true; document.querySelectorAll(".bd").forEach(x=>x.remove()); Z.auto=auto;
   Z.used=Z.untimed?Math.round((Date.now()-Z.start)/1000):Math.min(Z.total,Math.round((Date.now()-Z.start)/1000));
   const items=Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||"",correct:Z.ans[i]===q.answer})), ts=Date.now();
   items.forEach(x=>S.att.push({...x,ts})); buildAttempts(); Z.res=items.map(x=>x.correct);   // unanswered counts as wrong -> Mistake Book
@@ -764,6 +764,7 @@ function bind(){
     on("#reviewDue",()=>practise(S.Q.filter(mbDue)));
     on("#openProg",()=>{S.view="progress";render()});
   }
+  if(S.view==="quiz") on("[data-board]",()=>{ const Z=S.quiz; if(Z&&Z.list[Z.i]) openBoard(Z.list[Z.i].id,true); });
   if(S.view==="quiz"&&S.quiz.mode==="quiz"){
     on("[data-opt]",e=>{S.quiz.ans[S.quiz.i]=e.dataset.opt;render(true)});
     on("[data-go]",e=>{S.quiz.i=+e.dataset.go;S.quiz.confirm=false;render()});
@@ -899,15 +900,15 @@ function previewQ(id){
   document.body.appendChild(o); o.querySelector("#pvBoard").onclick=()=>{o.remove();openBoard(id)}; o.querySelector("#pvClose").onclick=()=>o.remove(); o.addEventListener("click",ev=>{if(ev.target===o)o.remove()}); typeset(o);
 }
 
-function openBoard(id){
+function openBoard(id,stu){
   const q=S.Q.find(x=>x.id===id); if(!q)return;
   const o=document.createElement("div"); o.className="bd";
   const cols=["#111111","#e0252d","#1a56db","#119a6b"]; let tool="pen", color=cols[0], size=3, show=false, strokes=[], hist=[], cur=null, raf=0;
   const exp=()=>S.lang==="zh"?(q.exp_zh||q.exp_en):(q.exp_en||q.exp_zh);
   o.innerHTML=`<div class="bdbar">${cols.map((c,i)=>`<button class="sw${i?"":" on"}" data-c="${c}" style="background:${c}"></button>`).join("")}
-    <button data-t="pen" class="on">✏️ ${hT("bdPen")}</button><button data-t="hi">🖍 ${hT("bdHi")}</button><button data-t="er">🧽 ${hT("bdEr")}</button><button data-t="move">✋ ${hT("bdMove")}</button>
+    <button data-t="pen" class="on">✏️ ${hT("bdPen")}</button><button data-t="hi">🖍 ${hT("bdHi")}</button><button data-t="line">／ ${hT("bdLine")}</button><button data-t="er">🧽 ${hT("bdEr")}</button><button data-t="move">✋ ${hT("bdMove")}</button>
     <button data-s="2">${hT("bdWidth")} S</button><button data-s="4" class="on">M</button><button data-s="8">L</button>
-    <button id="bdUndo">${hT("bdUndo")}</button><button id="bdClear">${hT("bdClear")}</button><button id="bdShow">${hT("bdShow")}</button><button id="bdFull">⛶</button><span class="sp"></span><button id="bdX">${hT("bdClose")}</button></div>
+    <button id="bdUndo">${hT("bdUndo")}</button><button id="bdClear">${hT("bdClear")}</button>${stu?"":`<button id="bdShow">${hT("bdShow")}</button>`}<button id="bdFull">⛶</button><span class="sp"></span><button id="bdX">${hT("bdClose")}</button></div>
     <div class="scr"><div class="wrap"><div class="paper"></div><canvas></canvas></div></div>`;
   document.body.appendChild(o);
   const scr=o.querySelector(".scr"), wrap=o.querySelector(".wrap"), paper=o.querySelector(".paper"), cv=o.querySelector("canvas"), ctx=cv.getContext("2d");
@@ -923,12 +924,14 @@ function openBoard(id){
   const ro=new ResizeObserver(size_); ro.observe(wrap);
   const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top] };
   const eraseAt=(x,y)=>{ const hit=strokes.filter(st=>st.p.some(pt=>Math.hypot(pt[0]-x,pt[1]-y)<(st.hi?st.w*2:st.w)+14)); if(hit.length){ strokes=strokes.filter(s=>!hit.includes(s)); cur.del=(cur.del||[]).concat(hit); redraw(); } };
-  let pid=null, penSeen=false;
+  let pid=null, penSeen=false, hold=0;
+  const fix=(a,b)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy); if(L<1)return b; const ang=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI; if(ang<4)return [b[0],a[1]]; if(ang>86)return [a[0],b[1]]; return b; };
+  const arm=()=>{ clearTimeout(hold); hold=setTimeout(()=>{ if(!cur||cur.er||cur.line||cur.snap||cur.p.length<3)return; const a=cur.p[0],b=cur.p[cur.p.length-1]; if(Math.hypot(b[0]-a[0],b[1]-a[1])<30)return; cur.snap=true; cur.p=[a,fix(a,b)]; redraw(); },700); };
   const seg=(p0,p1)=>{ ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.globalAlpha=1; ctx.strokeStyle=cur.c; ctx.lineWidth=cur.w; ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.stroke(); };
   cv.addEventListener("pointerdown",e=>{ if(tool==="move"||pid!==null)return; if(e.pointerType==="pen")penSeen=true; if(e.pointerType==="touch"&&penSeen)return; e.preventDefault(); pid=e.pointerId; try{cv.setPointerCapture(pid)}catch(x){} const [x,y]=pos(e);
-    if(tool==="er"){ cur={er:true,p:[],del:[]}; eraseAt(x,y); } else { cur={p:[[x,y]],c:color,w:size,hi:tool==="hi"}; if(!cur.hi) seg([x,y],[x+.01,y]); else redraw(); } });
-  cv.addEventListener("pointermove",e=>{ if(!cur||e.pointerId!==pid)return; e.preventDefault(); const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[]; (evs.length?evs:[e]).forEach(ev=>{ const [x,y]=pos(ev); if(cur.er) eraseAt(x,y); else { const l=cur.p[cur.p.length-1]; cur.p.push([x,y]); if(!cur.hi) seg(l,[x,y]); } }); if(cur.hi) redraw(); });
-  const up=e=>{ if(!cur||e.pointerId!==pid)return; pid=null; if(cur.er){ if(cur.del.length) hist.push({t:"del",l:cur.del}); } else { strokes.push(cur); hist.push({t:"add",s:cur}); } cur=null; };
+    if(tool==="er"){ cur={er:true,p:[],del:[]}; eraseAt(x,y); } else { cur={p:[[x,y]],c:color,w:size,hi:tool==="hi",line:tool==="line"}; if(cur.line||cur.hi) redraw(); else seg([x,y],[x+.01,y]); arm(); } });
+  cv.addEventListener("pointermove",e=>{ if(!cur||e.pointerId!==pid)return; e.preventDefault(); const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[]; (evs.length?evs:[e]).forEach(ev=>{ const [x,y]=pos(ev); if(cur.er) eraseAt(x,y); else if(cur.line||cur.snap){ cur.p=[cur.p[0],fix(cur.p[0],[x,y])]; } else { const l=cur.p[cur.p.length-1]; cur.p.push([x,y]); if(!cur.hi) seg(l,[x,y]); } }); if(cur.hi||cur.line||cur.snap) redraw(); else arm(); });
+  const up=e=>{ if(!cur||e.pointerId!==pid)return; pid=null; clearTimeout(hold); if(cur.line&&Math.hypot(cur.p[cur.p.length-1][0]-cur.p[0][0],cur.p[cur.p.length-1][1]-cur.p[0][1])<2){cur=null;redraw();return;} if(cur.er){ if(cur.del.length) hist.push({t:"del",l:cur.del}); } else { strokes.push(cur); hist.push({t:"add",s:cur}); } cur=null; };
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
   ["touchstart","touchmove"].forEach(n=>cv.addEventListener(n,e=>{ if(tool!=="move") e.preventDefault(); },{passive:false}));
   o.addEventListener("contextmenu",e=>e.preventDefault()); o.addEventListener("selectstart",e=>{ if(!e.target.closest||!e.target.closest("input,textarea")) e.preventDefault(); });
@@ -939,9 +942,9 @@ function openBoard(id){
   o.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ size=+b.dataset.s; o.querySelectorAll("[data-s]").forEach(x=>x.classList.toggle("on",x===b)); });
   o.querySelector("#bdUndo").onclick=()=>{ const h=hist.pop(); if(!h)return; if(h.t==="add") strokes=strokes.filter(s=>s!==h.s); else strokes=strokes.concat(h.l); redraw(); };
   o.querySelector("#bdClear").onclick=()=>{ if(strokes.length&&window.confirm(hT("bdClear")+"？")){ strokes=[]; hist=[]; redraw(); } };
-  o.querySelector("#bdShow").onclick=e=>{ show=!show; e.currentTarget.textContent=hT(show?"bdHide":"bdShow"); fillPaper(); };
+  if(!stu) o.querySelector("#bdShow").onclick=e=>{ show=!show; e.currentTarget.textContent=hT(show?"bdHide":"bdShow"); fillPaper(); };
   o.querySelector("#bdFull").onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else o.requestFullscreen&&o.requestFullscreen(); }catch(x){} };
-  const close=()=>{ if(strokes.length&&!window.confirm(hT("bdConfirm")))return; ro.disconnect(); document.removeEventListener("keydown",key); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(x){} o.remove(); };
+  const close=()=>{ if(!stu&&strokes.length&&!window.confirm(hT("bdConfirm")))return; ro.disconnect(); document.removeEventListener("keydown",key); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(x){} o.remove(); };
   const key=e=>{ if(e.key==="Escape") close(); else if((e.ctrlKey||e.metaKey)&&e.key==="z"){ e.preventDefault(); o.querySelector("#bdUndo").click(); } };
   document.addEventListener("keydown",key); o.querySelector("#bdX").onclick=close;
   fillPaper(); setMode(); size_();
