@@ -70,12 +70,14 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .bd .bdbar{flex:none;position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:#1b2140;color:#fff}
 .bd .bdbar button{flex:none;line-height:1.2;white-space:nowrap;border:0;border-radius:8px;padding:7px 11px;font-size:14px;font-weight:600;background:#343a66;color:#fff;cursor:pointer}
 .bd .bdbar button.on{background:#4f46e5;outline:2px solid #fff}
+.bd .bdbar button.bdans{min-width:34px;background:#262c52;border:1px solid #fff3}
+.bd .bdbar button.bdans.on{background:#119a6b;border-color:#fff;outline:2px solid #fff}
 .bd .bdbar .sw{width:28px;height:28px;border-radius:50%;padding:0;border:3px solid #fff3}
 .bd .bdbar .sw.on{border-color:#fff;outline:0}
 .bd .bdbar .sp{flex:1}
 .bd .scr{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .bd .wrap{position:relative;min-height:100%}
-.bd .paper{--card:#fff;--ink:#1b2140;--mut:#6b7194;--line:#e3e6f2;--pri:#4f46e5;--pri-soft:#ecebfd;--ok:#119a6b;--ok-soft:#e4f6ee;--bad:#e0425a;--bad-soft:#fdebee;--na:#e9ebf5;background:#fff;color:#1b2140;max-width:980px;margin:0 auto;padding:22px 28px;min-height:100vh;box-shadow:0 0 0 1px #0001;font-size:20px}
+.bd .paper{--card:#fff;--ink:#1b2140;--mut:#6b7194;--line:#e3e6f2;--pri:#4f46e5;--pri-soft:#ecebfd;--ok:#119a6b;--ok-soft:#e4f6ee;--bad:#e0425a;--bad-soft:#fdebee;--na:#e9ebf5;background:#fff;color:#1b2140;max-width:980px;margin:0 auto;padding:22px 28px 220px;min-height:100vh;box-shadow:0 0 0 1px #0001;font-size:20px}
 .bd .paper .qtext{font-size:24px}
 .bd .paper .opt:disabled{opacity:1;cursor:default}.bd .paper .opt:disabled .t{color:#1b2140}
 .bd canvas{position:absolute;left:0;top:0;touch-action:none;z-index:1}
@@ -110,8 +112,9 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .wk .stk{width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:6px 6px 0 0;overflow:hidden}
 .timer{font-weight:800;font-variant-numeric:tabular-nums;font-size:20px;background:var(--pri-soft);color:var(--pri);padding:4px 14px;border-radius:99px}
 .timer.low{background:var(--bad-soft);color:var(--bad)}
-.nav{display:flex;flex-wrap:wrap;gap:8px}.nav button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.nav{display:flex;flex-wrap:wrap;gap:8px}.nav button{position:relative;width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px inherit;font-family:inherit;cursor:pointer}
 .nav .ans{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}.nav .cur{outline:2px solid var(--pri);outline-offset:2px}
+.nav .flag::after{content:"🚩";position:absolute;top:-6px;right:-5px;font-size:11px;line-height:1}
 .opt.pick{border-color:var(--pri);background:var(--pri-soft);opacity:1}.opt.pick .l{background:var(--pri);color:#fff}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
 .mode{border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;background:var(--card);text-align:left;color:var(--ink);font:inherit}
@@ -225,7 +228,10 @@ const T = {
   cName:"Name",cClass:"Class",cAns:"Answers",cAcc:"Accuracy",cTried:"Tried",cOpen:"Open mistakes",cLast:"Last active",never:"never",today:"today",yesterday:"yesterday",
   daysAgo:n=>`${n} days ago`,inactive:n=>`${n}+ days inactive`,lowAcc:"low accuracy",hardNote:"Questions with at least 3 answers, lowest accuracy first.",
   cQ:"Question",cWrong:"Most common wrong answer",detailBack:"← All students",recent:"Recent answers",openMist:"Open mistakes",
-  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",retry:"Reload"},
+  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",retry:"Reload",
+  sessExp:"Session expired. Please sign in again.",secL:"Section",secAll:"All",secA:"Section A (Q1–30)",secB:"Section B (Q31–45)",
+  ordL:"Question order",ordRnd:"Random",ordPaper:"Paper order (Q1→Q45)",flagQ:"🚩 Flag",unflagQ:"🚩 Flagged",
+  quizResumed:"Resumed your unfinished quiz.",resetPw:"Reset password",resetPwTitle:n=>`Reset password for ${n}`,resetPwDone:"Password has been reset."},
  zh:{login:"登入",sid:"學生編號",pw:"密碼",signin:"登入",logout:"登出",night:"夜間模式",day:"日間模式",lang:"EN",
   morning:"早晨",afternoon:"午安",evening:"晚安",
   mbSum:(n,c)=>`你的錯題簿有 ${n} 題（其中 ${c} 題已答對）。打開錯題簿再練習一次。`,
@@ -270,7 +276,10 @@ const T = {
   cName:"姓名",cClass:"班別",cAns:"作答",cAcc:"答對率",cTried:"已做",cOpen:"待改正",cLast:"最後練習",never:"從未",today:"今日",yesterday:"昨日",
   daysAgo:n=>`${n} 日前`,inactive:n=>`${n} 日以上沒練習`,lowAcc:"答對率偏低",hardNote:"至少 3 次作答的題目，答對率由低至高。",
   cQ:"題目",cWrong:"最常見錯誤選項",detailBack:"← 全部學生",recent:"最近作答",openMist:"待改正錯題",
-  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",retry:"重新載入"}
+  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",retry:"重新載入",
+  sessExp:"登入已逾時，請重新登入。",secL:"試卷部分",secAll:"全部",secA:"甲部 (Q1–30)",secB:"乙部 (Q31–45)",
+  ordL:"題目次序",ordRnd:"隨機",ordPaper:"按原卷題號 (Q1→Q45)",flagQ:"🚩 標記",unflagQ:"🚩 已標記",
+  quizResumed:"已還原上次未完成的測驗進度。",resetPw:"重設密碼",resetPwTitle:n=>`重設 ${n} 的密碼`,resetPwDone:"已重設學生密碼。"}
 };
 
 /* ============ helpers ============ */
@@ -281,32 +290,32 @@ const rich = s => esc(s).replace(/\n/g,"<br>");
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]} return a };
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
-  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:{groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}}, sort:"order", expLang:null, err:"" };
+  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:{groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}}, sort:"order", expLang:null, err:"" };
 const HWT={
- zh:{hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
-  remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdLine:"直線",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。寫完一劃停住不放約 0.7 秒，會自動變直線。",
-  newHw:"＋ 新增練習",hwName:"練習名稱",hwClasses:"派發班別",hwTopics:"課題（不揀 = 全部）",hwYears:"年份（不揀 = 全部）",hwCount:"題目數目",hwLimit:"限時（分鐘，留空 = 不限時）",hwStart:"開放日期",hwDue:"截止日期",
+ zh:{hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
+  remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdLine:"直線",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。寫完一劃停住不放約 0.7 秒，會自動變直線。",bdAnsL:"作答",
+  newHw:"＋ 新增練習",hwName:"練習名稱",hwClasses:"派發班別",hwTopics:"課題（不揀 = 全部）",hwYears:"年份（不揀 = 全部）",hwCount:"題目數目",hwLimit:"限時（分鐘，留空 = 不限時）",hwStart:"開放時間",hwDue:"截止時間",
   hwPick:"自動抽題",hwSel:"已選題目",hwPrev:"預覽",hwSwap:"換題",hwDel:"刪除",hwAdd:"加入",hwSearchPh:"手動加題：輸入年份、題號或關鍵字",hwSearch:"搜尋",hwSave:"儲存並派發",hwCancel:"取消",
-  hwEmpty:"未有練習。按「＋ 新增練習」開始。",hwCQ:"題數",hwCLimit:"限時",hwCCreated:"建立日期",hwCStart:"開放",hwCDue:"截止",hwCDone:"已交/應交",hwCAvg:"平均分",hwRes:"成績",hwEdit:"編輯",
-  hwDelConfirm:"確定刪除這份練習？學生將不再看到它（已作答紀錄會保留）。",hwNeedTitle:"請輸入練習名稱",hwNeedClass:"請揀最少一個班別",hwNeedQ:"請最少揀一題",hwDates:"日期不正確（截止日期不可早於開放日期）",hwSaved:"已儲存",
+  hwEmpty:"未有練習。按「＋ 新增練習」開始。",hwCQ:"題數",hwCLimit:"限時",hwCCreated:"建立日期",hwCStart:"開放",hwCDue:"截止",hwCDone:"已交/應交",hwCAvg:"平均分",hwBy:"建立者",hwMineOnly:"只看我的練習",hwRes:"成績",hwEdit:"編輯",
+  hwDelConfirm:"確定刪除這份練習？學生將不再看到它（已作答紀錄會保留）。",hwNeedTitle:"請輸入練習名稱",hwNeedClass:"請揀最少一個班別",hwNeedQ:"請最少揀一題",hwDates:"時間不正確（截止時間不可早於開放時間）",hwSaved:"已儲存",
   hwNoClass:"未有班別資料（請在 Students 分頁填寫 Class 欄）",hwPool:n=>`符合條件的題目：${n} 題`,hwNoSwap:"沒有其他符合條件的題目可換",hwNone:"尚未揀題：按「自動抽題」或手動加題",
   hwAvoid:n=>`避開已派發給所選班別／組別的題目（目前排除 ${n} 題）`,hwUsedTag:"已派發過",hwShort:(a,b)=>`符合條件的新題只有 ${a} 題，少於 ${b} 題`,
   weakT:"答得差的題目",weakNone:"暫時未有答對率低於 60% 的題目",weakWho:"答錯：",weakDist:"選項分佈",weakNew:"用這些題目建立新練習",weakNote:"答對率低於 60%（以每位學生最新一次作答計）",weakCorrect:"正確",
-  hwWeakSuffix:" — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}\n\n確定派發？`,
+  hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}\n\n確定派發？`,
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
-  rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
- en:{hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
-  remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdLine:"Line",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down. Hold still for 0.7s at the end of a stroke to snap it into a straight line.",
-  newHw:"+ New assignment",hwName:"Title",hwClasses:"Classes",hwTopics:"Topics (none = all)",hwYears:"Years (none = all)",hwCount:"Number of questions",hwLimit:"Time limit (minutes, blank = none)",hwStart:"Opens on",hwDue:"Due date",
+  rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
+ en:{hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",reviewHw:"Review",hwReviewTitle:"Assignment review",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
+  remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdLine:"Line",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down. Hold still for 0.7s at the end of a stroke to snap it into a straight line.",bdAnsL:"Ans",
+  newHw:"+ New assignment",hwName:"Title",hwClasses:"Classes",hwTopics:"Topics (none = all)",hwYears:"Years (none = all)",hwCount:"Number of questions",hwLimit:"Time limit (minutes, blank = none)",hwStart:"Opens at",hwDue:"Due at",
   hwPick:"Pick at random",hwSel:"Selected questions",hwPrev:"Preview",hwSwap:"Swap",hwDel:"Delete",hwAdd:"Add",hwSearchPh:"Add manually: year, question number or keyword",hwSearch:"Search",hwSave:"Save and assign",hwCancel:"Cancel",
-  hwEmpty:"No assignments yet. Press “+ New assignment”.",hwCQ:"Questions",hwCLimit:"Time limit",hwCCreated:"Created",hwCStart:"Opens",hwCDue:"Due",hwCDone:"Submitted/Total",hwCAvg:"Average",hwRes:"Results",hwEdit:"Edit",
-  hwDelConfirm:"Delete this assignment? Students will no longer see it (their answers are kept).",hwNeedTitle:"Please enter a title",hwNeedClass:"Please choose at least one class",hwNeedQ:"Please select at least one question",hwDates:"Invalid dates (due date cannot be before the opening date)",hwSaved:"Saved",
+  hwEmpty:"No assignments yet. Press “+ New assignment”.",hwCQ:"Questions",hwCLimit:"Time limit",hwCCreated:"Created",hwCStart:"Opens",hwCDue:"Due",hwCDone:"Submitted/Total",hwCAvg:"Average",hwBy:"Created by",hwMineOnly:"My assignments only",hwRes:"Results",hwEdit:"Edit",
+  hwDelConfirm:"Delete this assignment? Students will no longer see it (their answers are kept).",hwNeedTitle:"Please enter a title",hwNeedClass:"Please choose at least one class",hwNeedQ:"Please select at least one question",hwDates:"Invalid dates (due time cannot be before opening time)",hwSaved:"Saved",
   hwNoClass:"No class data (fill the Class column in the Students sheet)",hwPool:n=>`Matching questions: ${n}`,hwNoSwap:"No other matching question to swap in",hwNone:"No questions yet: press “Pick at random” or add manually",
   hwAvoid:n=>`Skip questions already assigned to the chosen classes/groups (${n} excluded)`,hwUsedTag:"Already assigned",hwShort:(a,b)=>`Only ${a} new matching questions, fewer than ${b}`,
   weakT:"Weak questions",weakNone:"No question is below 60% correct yet",weakWho:"Wrong: ",weakDist:"Answer spread",weakNew:"Create a new assignment from these",weakNote:"Correct rate below 60% (latest answer per student)",weakCorrect:"correct",
-  hwWeakSuffix:" — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}\n\nProceed?`,
+  hwWeakSuffix:" — review",hwHardTitle:"Hardest questions — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}\n\nProceed?`,
   grpNew:"+ New group",grpName:"Group name",grpMem:n=>`Members (${n})`,grpEmpty:"No groups yet. Groups are private to you and can mix students from different classes.",grpPick:"Filter by class (then “Select all” adds the whole class)",grpSearchPh:"Search name or ID",grpSave:"Save group",grpDel:"Delete this group? Assignments already sent will no longer include its students.",grpNeedName:"Please enter a group name",grpTargets:"Send to: classes",grpGroupsL:"My groups",grpOnly:"(group)",grpUnknown:"(another teacher's group)",grpAll:"Select all",grpNone:"Clear",grpShown:n=>`${n} shown`,
-  rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",editNote:"This assignment is already out; students will see the updated version after you save."}};
+  rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save."}};
 const hT=(k,...a)=>{ const v=HWT[S.lang][k]; return typeof v==="function"?v(...a):v };
 const t = (k,...a) => { const v=T[S.lang][k]; return typeof v==="function"?v(...a):v };
 const luName = lu => LU[lu][S.lang==="zh"?1:0];
@@ -320,32 +329,35 @@ async function api(action,data={}){
   if(!CONFIG.API_URL) return demoApi(action,data);
   const r = await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify({action,token:S.token,...data})}); // no custom headers => no CORS preflight
   const j = await r.json();
-  if(j.error){ if(j.error==="AUTH"){ logout(); } throw new Error(j.error); }
+  if(j.error){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } throw new Error(j.error); }
   return j;
 }
 function demoApi(action,d){
   const key="demo_attempts";
   const load=()=>{try{return JSON.parse(store.get(key)||"[]")}catch(e){return[]}};
   if(action==="login") return d.id ? {token:"demo",student:{id:d.id,name:d.id,cls:"Demo",role:d.id.toLowerCase()==="teacher"?"teacher":"student"}} : Promise.reject(new Error("BAD"));
-  if(action==="changePassword") return {ok:true};
+  if(action==="changePassword"||action==="tResetPw") return {ok:true};
   const hk="demo_hw", hl=()=>{try{return JSON.parse(store.get(hk)||"[]")}catch(e){return[]}};
+  const hak="demo_hw_ans", hal=()=>{try{return JSON.parse(store.get(hak)||"{}")}catch(e){return{}}};
   const gk="demo_grp", gl=()=>{try{return JSON.parse(store.get(gk)||"[]")}catch(e){return[]}};
   if(action==="tGroupList") return {groups:gl(),students:Array.from({length:24},(_,i)=>({id:"s"+String(i+1).padStart(3,"0"),name:"Student "+(i+1),cls:i<12?"7A":"7B"}))};
   if(action==="tGroupSave"){ const L=gl(), o={id:d.id||"G"+Math.random().toString(36).slice(2,8),name:d.name,members:d.members,by:"demo",created:Date.now()}; const i=L.findIndex(x=>x.id===o.id); if(i>=0)L[i]=o; else L.push(o); store.set(gk,JSON.stringify(L)); return {ok:true,id:o.id}; }
   if(action==="tGroupDelete"){ store.set(gk,JSON.stringify(gl().filter(x=>x.id!==d.id))); return {ok:true}; }
   if(action==="mbRemove") return {ok:true};
-  if(action==="hwList") return {assignments:hl().map(a=>({...a,status:{n:0,score:0,ts:0}}))};
-  if(action==="tHwList") return {assignments:hl().map(a=>({...a,eligible:3,submitted:0,avg:null}))};
-  if(action==="tHwSave"){ const L=hl(), o={id:d.id||"A"+Math.random().toString(36).slice(2,8),title:d.title,classes:d.classes,topics:d.topics,qids:d.qids,limit:d.limit,once:!!d.once,start:d.start,due:d.due,created:Date.now(),by:"demo"}; const i=L.findIndex(x=>x.id===o.id); if(i>=0){o.created=L[i].created;L[i]=o}else L.push(o); store.set(hk,JSON.stringify(L)); return {ok:true,id:o.id}; }
+  if(action==="hwList"){ const H=hal(); return {assignments:hl().map(a=>{const st=H[a.id]||{n:0,score:0,ts:0,ans:{}}; return {...a,status:st}})}; }
+  if(action==="tHwList") return {assignments:hl().map(a=>({...a,eligible:3,submitted:0,avg:null,byName:a.by==="teacher"?"Teacher":(a.by||"Teacher")}))};
+  if(action==="tHwSave"){ const L=hl(), o={id:d.id||"A"+Math.random().toString(36).slice(2,8),title:d.title,classes:d.classes,topics:d.topics,qids:d.qids,limit:d.limit,once:!!d.once,start:d.start,due:d.due,created:Date.now(),by:S.user?S.user.id:"teacher"}; const i=L.findIndex(x=>x.id===o.id); if(i>=0){o.created=L[i].created;L[i]=o}else L.push(o); store.set(hk,JSON.stringify(L)); return {ok:true,id:o.id}; }
   if(action==="tHwDelete"){ store.set(hk,JSON.stringify(hl().filter(x=>x.id!==d.id))); return {ok:true}; }
   if(action==="tHwResult"){ const a=hl().find(x=>x.id===d.id); if(!a) return Promise.reject(new Error("Unknown assignment"));
-    const students=["Demo A","Demo B","Demo C"].map((nm,k)=>{const ans={}; a.qids.forEach((q,j)=>{if(k<2)ans[q]={c:(j+k)%3!==0,ch:"A"}}); return {id:"d"+k,name:nm,cls:a.classes[0]||"",n:Object.keys(ans).length,score:Object.values(ans).filter(x=>x.c).length,ts:k<2?Date.now():0,late:false,ans}});
-    return {assignment:a,students,questions:a.qids.map((q,j)=>({qid:q,att:2,ok:j%3?2:1,topWrong:j%3?"":"A",topWrongN:j%3?0:1}))}; }
+    const students=["Demo A","Demo B","Demo C"].map((nm,k)=>{const ans={}; a.qids.forEach((q,j)=>{if(k<2)ans[q]={c:(j+k)%3!==0,ch:(j+k)%3!==0?(SAMPLE.find(x=>x.id===q)?.answer||"A"):"B"}}); return {id:"d"+k,name:nm,cls:a.classes[0]||"7A",n:Object.keys(ans).length,score:Object.values(ans).filter(x=>x.c).length,ts:k<2?Date.now():0,late:false,ans}});
+    return {assignment:a,students,questions:a.qids.map((q,j)=>({qid:q,att:2,ok:j%3?2:1,topWrong:j%3?"":"B",topWrongN:j%3?0:1}))}; }
   if(action==="teacher") return demoTeacherData(d.cls||"");
   if(action==="teacherStudent") return demoTeacherStudent(d.sid);
   if(action==="bootstrap") return {questions:SAMPLE,attempts:load()};
   if(action==="answer"){ const a=load(); a.push({qid:d.qid,chosen:d.chosen,correct:d.correct,ts:Date.now()}); store.set(key,JSON.stringify(a)); return {ok:true}; }
-  if(action==="answers"){ const a=load(); d.items.forEach(i=>{const q=SAMPLE.find(x=>x.id===i.qid); a.push({qid:i.qid,chosen:i.chosen,correct:!!q&&q.answer===i.chosen,ts:Date.now()})}); store.set(key,JSON.stringify(a)); return {ok:true}; }
+  if(action==="answers"){ const a=load(), ansMap={}; let sc=0; d.items.forEach(i=>{const q=SAMPLE.find(x=>x.id===i.qid), ok=!!q&&q.answer===i.chosen; if(ok)sc++; ansMap[i.qid]=i.chosen||""; a.push({qid:i.qid,chosen:i.chosen,correct:ok,ts:Date.now()})}); store.set(key,JSON.stringify(a));
+    if(String(d.mode||"").indexOf("hw:")===0){ const H=hal(); H[String(d.mode).slice(3)]={n:d.items.length,score:sc,ts:Date.now(),ans:ansMap}; store.set(hak,JSON.stringify(H)); }
+    return {ok:true}; }
 }
 const SRS_DAYS=[1,3], GRAD=1;   // wrong -> back in 1 day; the next correct answer -> graduated (leaves the Mistake Book); the student can also remove a question manually
 const DAYMS=()=>CONFIG.DAY_MS||864e5;
@@ -373,8 +385,9 @@ const inMB = q => S.A[q.id]?.everWrong;
 const mbOpen = q => inMB(q) && !S.A[q.id].grad;          // still in the Mistake Book
 const mbGrad = q => inMB(q) && S.A[q.id].grad;
 const mbDue = q => mbOpen(q) && S.A[q.id].due<=Date.now();
+const inSec = (q,sec) => sec==="A" ? q.qno<=30 : sec==="B" ? q.qno>=31 : true;
 function pickPool(){
-  return S.Q.filter(q => (!S.selLU.size||topicsOf(q).some(u=>S.selLU.has(u))) && (!S.selYear.size||S.selYear.has(q.year)));
+  return S.Q.filter(q => (!S.selLU.size||topicsOf(q).some(u=>S.selLU.has(u))) && (!S.selYear.size||S.selYear.has(q.year)) && inSec(q,S.sec));
 }
 const poolCounts = base => ({all:base.length, mb:base.filter(mbOpen).length, nw:base.filter(q=>!S.A[q.id]).length});
 function matching(){
@@ -438,21 +451,45 @@ function vHome(){
       <button class="chip ${S.pool==="all"?"on":""}" data-pool="all">${t("pAll")} (${pc.all})</button>
       <button class="chip ${S.pool==="mb"?"on":""}" data-pool="mb">${t("pMB")} (${pc.mb})</button>
       <button class="chip ${S.pool==="nw"?"on":""}" data-pool="nw">${t("pNew")} (${pc.nw})</button></div>
+    <div class="label">${t("secL")}</div><div class="chips">
+      <button class="chip ${S.sec==="all"?"on":""}" data-sec="all">${t("secAll")}</button>
+      <button class="chip ${S.sec==="A"?"on":""}" data-sec="A">${t("secA")}</button>
+      <button class="chip ${S.sec==="B"?"on":""}" data-sec="B">${t("secB")}</button></div>
     <div class="label">${t("years")}<span>${t("many")}</span></div><div class="chips">
       <button class="chip ${S.selYear.size===0?"on":""}" data-year="all">${t("allYears")}</button>
       ${years.map(y=>`<button class="chip ${S.selYear.has(y)?"on":""}" data-year="${y}">${yLabel(y)}</button>`).join("")}</div>
     <div class="label">${t("num")}</div><div class="chips">${[5,10,20,45,0].map(n=>`<button class="chip ${S.n===n?"on":""}" data-n="${n}">${n||t("all")}</button>`).join("")}</div>
+    <div class="label">${t("ordL")}</div><div class="chips">
+      <button class="chip ${S.order==="rnd"?"on":""}" data-ord="rnd">${t("ordRnd")}</button>
+      <button class="chip ${S.order==="paper"?"on":""}" data-ord="paper">${t("ordPaper")}</button></div>
     ${timeBlock}<div class="match">${m.length?t("match",m.length):t("noQ")}</div>
     <button class="btn" id="start" ${m.length?"":"disabled"}>${S.mode==="quiz"?t("startQuiz"):t("start")}</button></div></div>`;
 }
 const defMin = n => Math.max(1,Math.ceil(n*75/45));   // DSE ratio: 75 minutes per 45 questions
+const draftKey = () => S.user ? "quiz_draft_" + S.user.id : "";
+function saveQuizDraft(){
+  const k=draftKey(), Z=S.quiz; if(!k||!Z||Z.mode!=="quiz"||Z.submitted)return;
+  store.set(k, JSON.stringify({hw:Z.hw||null,qids:Z.list.map(q=>q.id),i:Z.i,ans:Z.ans,flags:Z.flags||[],start:Z.start,deadline:Z.untimed?null:Z.deadline,total:Z.total,mins:Z.mins,untimed:!!Z.untimed}));
+}
+function clearQuizDraft(){ const k=draftKey(); if(k) store.set(k,""); }
+function tryResumeQuiz(){
+  const k=draftKey(); if(!k||!S.Q.length||(S.user&&S.user.role==="teacher"))return false;
+  try{
+    const d=JSON.parse(store.get(k)||"null"); if(!d||!d.qids||!d.qids.length)return false;
+    const list=d.qids.map(id=>S.Q.find(q=>q.id===id)).filter(Boolean); if(list.length!==d.qids.length){clearQuizDraft();return false;}
+    if(d.hw){ const a=S.hw.find(x=>x.id===d.hw); if(!a||(a.once&&a.status&&a.status.n>0)){clearQuizDraft();return false;} }
+    S.quiz={mode:"quiz",hw:d.hw||null,list,i:Math.min(d.i||0,list.length-1),ans:d.ans||list.map(()=>null),flags:d.flags||list.map(()=>false),start:d.start||Date.now(),deadline:d.untimed?Infinity:(d.deadline||Date.now()),total:d.total||0,mins:d.mins||0,untimed:!!d.untimed,confirm:false,submitted:false};
+    S.expLang=null; S.view="quiz"; toast(t("quizResumed")); return true;
+  }catch(e){ clearQuizDraft(); return false; }
+}
 function startQuiz(list,mode=S.mode){
-  let l=shuffle(list);
+  let l = (S.order==="paper" && S.pool!=="mb") ? [...list].sort((x,y)=>(x.year-y.year)||(x.qno-y.qno)) : shuffle(list);
   if(S.pool==="mb") l.sort((x,y)=>(S.A[x.id]?.due||0)-(S.A[y.id]?.due||0));   // earliest due first
   if(S.n) l=l.slice(0,S.n);
   if(mode==="quiz"){
     const mins=S.timeMode==="custom"?Math.max(1,Math.min(300,Math.round(S.customMin)||1)):defMin(l.length);
-    S.quiz={mode:"quiz",list:l,i:0,ans:l.map(()=>null),start:Date.now(),deadline:Date.now()+mins*60000,total:mins*60,mins,confirm:false,submitted:false};
+    S.quiz={mode:"quiz",list:l,i:0,ans:l.map(()=>null),flags:l.map(()=>false),start:Date.now(),deadline:Date.now()+mins*60000,total:mins*60,mins,confirm:false,submitted:false};
+    saveQuizDraft();
   } else S.quiz={mode:"ex",list:l,i:0,res:[],pick:null};
   S.expLang=null; S.view="quiz"; render();
 }
@@ -507,7 +544,8 @@ function vProgress(){
   const stats=lu=>{const qs=S.Q.filter(q=>inTopic(q,lu)), tr=qs.filter(q=>S.A[q.id]), r=tr.filter(q=>S.A[q.id].last).length;
     return {lu,total:qs.length,tried:tr.length,right:r,wrong:tr.length-r,nt:qs.length-tr.length,pct:pct(r,tr.length)}};
   const all=Object.keys(LU).map(n=>stats(+n)).filter(s=>s.total);
-  const tot=S.Q.length, tried=all.reduce((a,s)=>a+s.tried,0), right=all.reduce((a,s)=>a+s.right,0);
+  const triedQs=S.Q.filter(q=>S.A[q.id]);
+  const tot=S.Q.length, tried=triedQs.length, right=triedQs.filter(q=>S.A[q.id].last).length;
   const ok=S.att.filter(a=>a.correct).length, days=new Set(S.att.map(a=>new Date(a.ts).toDateString())).size;
   const rows=[...all]; if(S.sort==="work") rows.sort((a,b)=>b.wrong-a.wrong||a.pct-b.pct);
   const sc=u=>strandOf(u).color;
@@ -550,20 +588,22 @@ function optHtml(q,state){ // state(L) -> {cls,mark}
 }
 function vTimed(){
   const Z=S.quiz,q=Z.list[Z.i],n=Z.list.length,left=Math.ceil((Z.deadline-Date.now())/1000),na=Z.ans.filter(Boolean).length;
-  const nav=Z.list.map((_,i)=>`<button data-go="${i}" class="${Z.ans[i]?"ans":""} ${i===Z.i?"cur":""}">${i+1}</button>`).join("");
+  const fl=!!(Z.flags&&Z.flags[Z.i]);
+  const nav=Z.list.map((_,i)=>`<button data-go="${i}" class="${Z.ans[i]?"ans":""} ${i===Z.i?"cur":""} ${Z.flags&&Z.flags[i]?"flag":""}">${i+1}</button>`).join("");
   const opts=optHtml(q,L=>({cls:Z.ans[Z.i]===L?"pick":"",mark:"",dis:false}));
   return `<div class="card qbar"><b>${t("qOf",Z.i+1,n)}</b><span class="timer ${!Z.untimed&&left<=60?"low":""}" id="timer">${Z.untimed?"∞":fmt(left)}</span>
     <span class="mut small">${t("answeredN",na,n)}</span><span style="flex:1"></span>
     <a href="#" id="chg" style="color:var(--pri);font-weight:600;font-size:14px;text-decoration:none">${t("quit")}</a>
     <button class="btn" id="submit" style="padding:9px 20px">${t("submit")}</button></div>
   ${Z.confirm?`<div class="confirm"><b>${t("confirmQ",n-na)}</b><button class="btn" id="yes" style="padding:8px 18px">${t("yesSubmit")}</button><button class="btn soft" id="keep" style="padding:8px 18px">${t("keep")}</button></div>`:""}
-  <div class="qgrid"><div class="card"><button class="btn soft" data-board style="float:right;padding:6px 12px;font-size:13px">${hT("bdOpen")}</button><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
+  <div class="qgrid"><div class="card"><span style="float:right;display:flex;gap:6px"><button class="btn ${fl?"":"soft"}" id="flagBtn" style="padding:6px 12px;font-size:13px">${fl?t("unflagQ"):t("flagQ")}</button><button class="btn soft" data-board style="padding:6px 12px;font-size:13px">${hT("bdOpen")}</button></span><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
     <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn soft" id="prev" ${Z.i?"":"disabled"}>${t("prev")}</button><button class="btn soft" id="nextT" ${Z.i<n-1?"":"disabled"}>${t("next")}</button></div></div>
    <div class="card"><h3>${t("qNav")}</h3><div class="nav" style="margin-top:12px">${nav}</div></div></div>`;
 }
 function submitQuiz(auto){
-  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true; document.querySelectorAll(".bd").forEach(x=>x.remove()); Z.auto=auto;
+  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true; clearQuizDraft();
+  document.querySelectorAll(".bd").forEach(x=>{if(x._cleanup)x._cleanup(); x.remove();}); Z.auto=auto;
   Z.used=Z.untimed?Math.round((Date.now()-Z.start)/1000):Math.min(Z.total,Math.round((Date.now()-Z.start)/1000));
   const items=Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||"",correct:Z.ans[i]===q.answer})), ts=Date.now();
   items.forEach(x=>S.att.push({...x,ts})); buildAttempts(); Z.res=items.map(x=>x.correct);   // unanswered counts as wrong -> Mistake Book
@@ -579,10 +619,10 @@ function vQResult(){
       <span class="verdict ${ok?"ok":"bad"}">${ok?"✓ "+t("correct"):a?"✕ "+t("incorrect"):"✕ "+t("unans")}</span></div>
       <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}
       <div class="why"><span>${t("why")}</span></div><div>${rich(exp)}</div>${q.pct?`<div class="note">${t("rate",q.pct)}</div>`:""}${helpBlock(q,a)}</div>`}).join("");
-  return `<div class="card" style="text-align:center"><h2>${t("quizDone")}</h2>${Z.auto?`<div class="note bad" style="display:inline-block">${t("autoSub")}</div>`:""}
+  return `<div class="card" style="text-align:center"><h2>${Z.reviewOnly?esc(Z.title||hT("hwReviewTitle")):t("quizDone")}</h2>${Z.auto?`<div class="note bad" style="display:inline-block">${t("autoSub")}</div>`:""}
     <div class="tiles" style="justify-content:center;margin:16px 0"><div class="tile ok"><b>${c} / ${n}</b><span>${t("scoreL")} (${pct(c,n)}%)</span></div>
-    <div class="tile"><b>${fmt(Z.used)}</b><span>${t("timeUsed")}${Z.untimed?"":" / "+fmt(Z.total)}</span></div>
-    <div class="tile bad"><b>${wrong}</b><span>${t("addedMB",wrong)}</span></div>${sk?`<div class="tile"><b>${sk}</b><span>${t("skipped")}</span></div>`:""}</div>
+    ${Z.reviewOnly?"":`<div class="tile"><b>${fmt(Z.used)}</b><span>${t("timeUsed")}${Z.untimed?"":" / "+fmt(Z.total)}</span></div>
+    <div class="tile bad"><b>${wrong}</b><span>${t("addedMB",wrong)}</span></div>`}${sk?`<div class="tile"><b>${sk}</b><span>${t("skipped")}</span></div>`:""}</div>
     ${wrong?`<button class="btn" id="redo">${t("redo")} (${wrong})</button> `:""}<button class="btn soft" id="home">${t("home")}</button> <button class="btn soft" id="openProg">${t("prog")}</button></div>
    <div class="card" style="display:flex;justify-content:space-between;align-items:center"><h3>${t("review")}</h3><span class="langsw"><button data-el="zh" class="${el==="zh"?"on":""}">中文</button><button data-el="en" class="${el==="en"?"on":""}">EN</button></span></div>${cards}`;
 }
@@ -643,7 +683,7 @@ function vMB(){
 }
 
 /* ============ Teacher dashboard ============ */
-function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else {S.view="home";render()} }
+function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
 async function loadTeacher(){ S.T.loading=true; S.T.err=""; render(true);
   try{ S.T.data=await api("teacher",{cls:S.T.cls}); }catch(e){ S.T.err=e.message==="FORBIDDEN"?"Teacher access only":e.message; }
   S.T.loading=false; if(S.view==="teacher")render(true); }
@@ -690,8 +730,8 @@ function vTeacher(){
   } else if(T.tab==="hw"){ body=vHw();
   } else if(T.tab==="groups"){ body=vGroups();
   } else {
-    body=`<div class="card"><div class="mut small" style="margin-bottom:8px">${t("hardNote")}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t("cQ")}</th><th>${t("cAns")}</th><th>${t("cAcc")}</th><th>${t("cWrong")}</th></tr></thead><tbody>
-      ${d.hard.map(h=>`<tr><td><div class="small mut">${qTag(h.id)}</div><div style="max-width:420px;overflow-wrap:anywhere">${stemOf(h.id)}</div></td><td>${h.att}</td><td style="color:var(--bad);font-weight:700">${pct(h.ok,h.att)}%</td><td>${h.topWrong?`${h.topWrong} <span class="mut small">(${h.topWrongN})</span>`:"–"}</td></tr>`).join("")}</tbody></table></div>
+    body=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="mut small">${t("hardNote")}</div>${d.hard.length?`<button class="btn" id="hardNew" style="padding:7px 16px;font-size:13px">${hT("weakNew")}</button>`:""}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t("cQ")}</th><th>${t("cAns")}</th><th>${t("cAcc")}</th><th>${t("cWrong")}</th><th></th></tr></thead><tbody>
+      ${d.hard.map(h=>`<tr><td><div class="small mut">${qTag(h.id)}</div><div style="max-width:420px;overflow-wrap:anywhere">${stemOf(h.id)}</div></td><td>${h.att}</td><td style="color:var(--bad);font-weight:700">${pct(h.ok,h.att)}%</td><td>${h.topWrong?`${h.topWrong} <span class="mut small">(${h.topWrongN})</span>`:"–"}</td><td><button class="btn soft" data-hwv="${esc(h.id)}" style="padding:4px 10px;font-size:12px">${hT("hwPrev")}</button></td></tr>`).join("")}</tbody></table></div>
       ${d.hard.length?"":`<div class="mut" style="padding:12px">${t("noData")}</div>`}</div>`;
   }
   return head+tabs+body;
@@ -702,16 +742,35 @@ function vStudentDetail(){
   if(D.err) return `<div class="card">${back}<div class="err">${esc(D.err)}</div></div>`;
   const tried=D.lu.reduce((a,x)=>a+x.tried,0), right=D.lu.reduce((a,x)=>a+x.right,0), total=D.lu.reduce((a,x)=>a+x.total,0);
   const rows=D.lu.filter(x=>x.total);
-  return `<div class="card">${back}<h2 style="font-size:24px">${esc(D.name)} <span class="mut small" style="font-weight:400">${esc(D.cls)}</span></h2>
+  return `<div class="card">${back}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:24px;margin:0">${esc(D.name)} <span class="mut small" style="font-weight:400">${esc(D.cls)} · ${esc(D.id)}</span></h2><button class="btn soft" id="tResetPw" style="padding:7px 14px;font-size:13px">${t("resetPw")}</button></div>
     <div class="tiles" style="margin-top:12px"><div class="tile"><b>${tried} / ${total}</b><span>${t("tried")}</span></div><div class="tile ok"><b>${pct(right,tried)}%</b><span>${t("nowC")}</span></div>
     <div class="tile bad"><b>${D.mistakes.length}</b><span>${t("openTile")}</span></div></div></div>
    <div class="grid"><div class="card bars"><h3>${t("byTopic")}</h3><div class="legend"><span><i style="background:var(--ok)"></i>${t("rightL")}</span><span><i style="background:var(--bad)"></i>${t("wrongL")}</span><span><i style="background:var(--na)"></i>${t("notT")}</span></div>
     ${rows.map(x=>`<div class="row"><div class="top"><span><span class="dot" style="--sc:${strandOf(x.lu).color}"></span>${x.lu}. ${esc(luName(x.lu))}</span><span class="${x.tried?"":"mut small"}">${x.tried?pct(x.right,x.tried)+"%":t("notStarted")}</span></div>
       <div class="bar"><i class="r" style="width:${pct(x.right,x.total)}%"></i><i class="w" style="width:${pct(x.wrong,x.total)}%"></i></div><div class="mut small">${t("rwn",x.right,x.wrong,x.total-x.tried,x.total)}</div></div>`).join("")}</div>
     <div><div class="card"><h3>${t("openMist")} (${D.mistakes.length})</h3>${D.mistakes.length?D.mistakes.map(m=>`<div class="mbrow"><div style="flex:1;min-width:0"><div class="small mut">${qTag(m.qid)}</div><div>${stemOf(m.qid)}</div></div>
-      <span class="pillst" style="${m.due<=Date.now()?"background:var(--bad-soft);color:var(--bad)":"background:var(--na);color:var(--mut)"}">${m.due<=Date.now()?t("dueNow"):t("inDays",Math.max(1,Math.ceil((m.due-Date.now())/DAYMS())))}</span></div>`).join(""):`<div class="note ok" style="margin-top:10px">${t("mbEmpty")}</div>`}</div>
+      <span class="pillst" style="${m.due<=Date.now()?"background:var(--bad-soft);color:var(--bad)":"background:var(--na);color:var(--mut)"}">${m.due<=Date.now()?t("dueNow"):t("inDays",Math.max(1,Math.ceil((m.due-Date.now())/DAYMS())))}</span><button class="btn soft" data-hwv="${esc(m.qid)}" style="padding:4px 10px;font-size:12px">${hT("hwPrev")}</button></div>`).join(""):`<div class="note ok" style="margin-top:10px">${t("mbEmpty")}</div>`}</div>
      <div class="card"><h3>${t("recent")}</h3>${D.recent.map(r=>`<div class="mbrow"><div style="flex:1;min-width:0"><div class="small mut">${new Date(r.ts).toLocaleString(S.lang==="zh"?"zh-HK":"en-GB")} · ${esc(r.mode||"")}</div><div class="small">${qTag(r.qid)}</div></div>
-      <span class="pillst" style="${r.correct?"background:var(--ok-soft);color:var(--ok)":"background:var(--bad-soft);color:var(--bad)"}">${r.correct?"✓":"✕"}</span></div>`).join("")||`<div class="mut">${t("noData")}</div>`}</div></div></div>`;
+      <span class="pillst" style="${r.correct?"background:var(--ok-soft);color:var(--ok)":"background:var(--bad-soft);color:var(--bad)"}">${r.correct?"✓":"✕"}</span><button class="btn soft" data-hwv="${esc(r.qid)}" style="padding:4px 10px;font-size:12px">${hT("hwPrev")}</button></div>`).join("")||`<div class="mut">${t("noData")}</div>`}</div></div></div>`;
+}
+function openResetPw(D){
+  const o=document.createElement("div"); o.className="ov";
+  o.innerHTML=`<div class="card"><h2 style="margin:0 0 10px;font-size:20px">${esc(t("resetPwTitle",D.name))}</h2>
+  <label class="small mut">${t("newPw")}</label><input id="rpw1" type="password" autocomplete="new-password" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);margin:6px 0 12px">
+  <label class="small mut">${t("newPw2")}</label><input id="rpw2" type="password" autocomplete="new-password" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);margin:6px 0 12px">
+  <div class="err" id="rpwErr"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="rpwSave" style="flex:1">${t("save")}</button><button class="btn" id="rpwCancel" style="flex:1;background:#8a8fa3">${t("cancel")}</button></div></div>`;
+  document.body.appendChild(o);
+  const close=()=>o.remove(), err=m=>{o.querySelector("#rpwErr").textContent=m};
+  o.querySelector("#rpwCancel").onclick=close;
+  o.addEventListener("click",ev=>{if(ev.target===o)close()});
+  o.querySelector("#rpwSave").onclick=async()=>{
+    const b=o.querySelector("#rpw1").value, c=o.querySelector("#rpw2").value;
+    if(b.length<6) return err(t("pwShort")); if(b!==c) return err(t("pwMismatch"));
+    try{ await api("tResetPw",{sid:D.id,newPassword:b}); close(); toast(t("resetPwDone")); }
+    catch(e){ err(e.message==="SHORT"?t("pwShort"):e.message); }
+  };
+  o.querySelector("#rpw1").focus();
 }
 function exportCSV(){
   const d=S.T.data; if(!d)return;
@@ -753,8 +812,11 @@ function bind(){
   }
   if(S.view==="home"){
     on("[data-hw]",e=>startHw(e.dataset.hw));
+    on("[data-hwrv]",e=>reviewHw(e.dataset.hwrv));
     on("[data-lu]",e=>{ const v=e.dataset.lu; if(e.classList.contains("dis"))return; if(v==="all")S.selLU.clear(); else {const u=+v; S.selLU.has(u)?S.selLU.delete(u):S.selLU.add(u)} render(); });
     on("[data-pool]",e=>{S.pool=e.dataset.pool;render()});
+    on("[data-sec]",e=>{S.sec=e.dataset.sec;render()});
+    on("[data-ord]",e=>{S.order=e.dataset.ord;render()});
     on("[data-year]",e=>{const v=e.dataset.year; if(v==="all")S.selYear.clear(); else {const y=+v; S.selYear.has(y)?S.selYear.delete(y):S.selYear.add(y)} render()});
     on("[data-n]",e=>{S.n=+e.dataset.n;render()});
     on("[data-mode]",e=>{S.mode=e.dataset.mode;render()});
@@ -766,15 +828,17 @@ function bind(){
   }
   if(S.view==="quiz") on("[data-board]",()=>{ const Z=S.quiz; if(Z&&Z.list[Z.i]) openBoard(Z.list[Z.i].id,true); });
   if(S.view==="quiz"&&S.quiz.mode==="quiz"){
-    on("[data-opt]",e=>{S.quiz.ans[S.quiz.i]=e.dataset.opt;render(true)});
-    on("[data-go]",e=>{S.quiz.i=+e.dataset.go;S.quiz.confirm=false;render()});
-    on("#prev",()=>{S.quiz.i--;render()}); on("#nextT",()=>{S.quiz.i++;render()});
+    on("[data-opt]",e=>{S.quiz.ans[S.quiz.i]=e.dataset.opt;saveQuizDraft();render(true)});
+    on("[data-go]",e=>{S.quiz.i=+e.dataset.go;S.quiz.confirm=false;saveQuizDraft();render()});
+    on("#flagBtn",()=>{S.quiz.flags=S.quiz.flags||S.quiz.list.map(()=>false); S.quiz.flags[S.quiz.i]=!S.quiz.flags[S.quiz.i]; saveQuizDraft(); render(true)});
+    on("#prev",()=>{S.quiz.i--;saveQuizDraft();render()}); on("#nextT",()=>{S.quiz.i++;saveQuizDraft();render()});
     on("#submit",()=>{S.quiz.confirm=true;render(true)}); on("#keep",()=>{S.quiz.confirm=false;render(true)}); on("#yes",()=>submitQuiz(false));
-    on("#chg",()=>{ if(window.confirm(t("quitConfirm"))){S.view="home";render()} });
+    on("#chg",()=>{ if(window.confirm(t("quitConfirm"))){clearQuizDraft();S.view="home";render()} });
   }
+  const redoWrong=()=>{const w=S.quiz.list.filter((_,i)=>!S.quiz.res[i]); const sp=S.pool,sn=S.n,so=S.order; S.pool="all"; S.n=0; S.order="rnd"; startQuiz(w,"ex"); S.pool=sp; S.n=sn; S.order=so;};
   if(S.view==="qresult"){
     on("#home",()=>{S.view="home";render()}); on("#openProg",()=>{S.view="progress";render()}); on("[data-el]",e=>{S.expLang=e.dataset.el;render(true)});
-    on("#redo",()=>{const w=S.quiz.list.filter((_,i)=>!S.quiz.res[i]); S.pool="all"; S.n=0; startQuiz(w,"ex")});
+    on("#redo",redoWrong);
   }
   if(S.view==="quiz"&&S.quiz.mode!=="quiz"){
     on("[data-opt]",e=>choose(e.dataset.opt)); on("[data-el]",e=>{S.expLang=e.dataset.el;render()});
@@ -783,7 +847,7 @@ function bind(){
   }
   if(S.view==="done"){
     on("#home",()=>{S.view="home";render()}); on("#openProg",()=>{S.view="progress";render()});
-    on("#redo",()=>{const w=S.quiz.list.filter((_,i)=>!S.quiz.res[i]); S.pool="all"; S.n=0; startQuiz(w,"ex")});
+    on("#redo",redoWrong);
   }
   if(S.view==="mb"){
     on("#homeMB",()=>{S.view="home";render()}); on("#reviewDue",()=>practise(S.Q.filter(mbDue))); on("#practiceAll",()=>practise(S.Q.filter(mbOpen)));
@@ -796,6 +860,9 @@ function bind(){
     on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&!S.T.hw)loadHwList(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups();render(true)}); bindHw(); bindGroups();
     on("[data-tsort]",e=>{const k=e.dataset.tsort,o=S.T.sort; S.T.sort={k,d:o.k===k?-o.d:(k==="name"||k==="cls"?1:-1)};render(true)});
     on("[data-sid]",e=>loadStudent(e.dataset.sid)); on("#tback",()=>{S.T.detail=null;render(true)});
+    if(S.T.tab!=="hw") on("[data-hwv]",e=>previewQ(e.dataset.hwv));
+    on("#hardNew",()=>{ const d=S.T.data; if(!d||!d.hard.length)return; const f=newHwForm(); f.title=hT("hwHardTitle"); f.qids=d.hard.map(h=>h.id); f.n=f.qids.length; S.T.tab="hw"; S.T.hwForm=f; if(!S.T.hw)loadHwList(); if(!S.T.groups)loadGroups(); render(); });
+    on("#tResetPw",()=>{ if(S.T.detail&&!S.T.detail.loading&&!S.T.detail.err) openResetPw(S.T.detail); });
   }
   if(S.view==="progress"){ on("#home2",()=>{S.view="home";render()}); on("[data-sort]",e=>{S.sort=e.dataset.sort;render()}); }
 }
@@ -813,8 +880,10 @@ $("#outBtn").onclick=logout;
 
 /* ============ Assignments (teacher-created practice sets) ============ */
 const d2s=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dt2s=ms=>{const d=new Date(ms);return d2s(ms)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const fdate=ms=>ms?new Date(ms).toLocaleDateString(S.lang==="zh"?"zh-HK":"en-GB"):"–";
 const fdt=ms=>ms?new Date(ms).toLocaleString(S.lang==="zh"?"zh-HK":"en-GB",{hour12:false}):"–";
+const fdtShort=ms=>{ if(!ms)return "–"; const d=new Date(ms); const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); return (hm==="00:00"||hm==="23:59")?fdate(ms):fdate(ms)+" "+hm; };
 const tgtName=c=>{ if(c.indexOf("g:")!==0)return esc(c); const g=(S.T.groups||[]).find(x=>"g:"+x.id===c); return g?"👥 "+esc(g.name):"👥 "+hT("grpUnknown"); };
 function hwCard(){
   if(!S.hw.length) return "";
@@ -823,16 +892,25 @@ function hwCard(){
     const nq=a.qids.filter(id=>S.Q.some(q=>q.id===id)).length, st=a.status||{n:0,score:0}, done=st.n>0, late=a.due&&now>a.due, locked=a.once&&done;
     const chip=done?`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">${hT("done",st.score,a.qids.length)}</span>`
       :late?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${hT("overdue")}</span>`:`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("todo")}</span>`;
-    return `<div class="mbrow"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small mut">${hT("hwMeta",nq,a.limit,fdate(a.due))}${a.once?" · "+hT("onceTag"):""}</div></div>${chip}
-      ${locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${done?hT("redoHw"):hT("startHw")}</button>`}</div>`}).join("");
+    const revBtn=done?`<button class="btn soft" data-hwrv="${esc(a.id)}" style="padding:6px 14px;font-size:13px">${hT("reviewHw")}</button>`:"";
+    const goBtn=locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${done?hT("redoHw"):hT("startHw")}</button>`;
+    return `<div class="mbrow"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small mut">${hT("hwMeta",nq,a.limit,fdtShort(a.due))}${a.once?" · "+hT("onceTag"):""}</div></div>${chip} ${revBtn} ${goBtn}</div>`}).join("");
   return `<div class="card"><h3>${hT("hwTitle")}</h3>${rows}</div>`;
 }
 function startHw(id){
   const a=S.hw.find(x=>x.id===id); if(!a||(a.once&&a.status&&a.status.n>0))return;
   const l=a.qids.map(i=>S.Q.find(q=>q.id===i)).filter(Boolean); if(!l.length){toast(hT("noQ"));return}
   const un=!a.limit, mins=a.limit||0;
-  S.quiz={mode:"quiz",hw:a.id,list:l,i:0,ans:l.map(()=>null),start:Date.now(),deadline:un?Infinity:Date.now()+mins*60000,total:mins*60,mins,untimed:un,confirm:false,submitted:false};
-  S.expLang=null; S.view="quiz"; render();
+  S.quiz={mode:"quiz",hw:a.id,list:l,i:0,ans:l.map(()=>null),flags:l.map(()=>false),start:Date.now(),deadline:un?Infinity:Date.now()+mins*60000,total:mins*60,mins,untimed:un,confirm:false,submitted:false};
+  saveQuizDraft(); S.expLang=null; S.view="quiz"; render();
+}
+function reviewHw(id){
+  const a=S.hw.find(x=>x.id===id); if(!a||!a.status||!a.status.n)return;
+  const l=a.qids.map(i=>S.Q.find(q=>q.id===i)).filter(Boolean); if(!l.length){toast(hT("noQ"));return}
+  const am=a.status.ans||{};
+  const ans=l.map(q=>am[q.id]||""), res=l.map((q,i)=>ans[i]===q.answer);
+  S.quiz={mode:"quiz",hw:a.id,title:a.title,list:l,i:0,ans,res,used:0,total:0,untimed:true,submitted:true,reviewOnly:true};
+  S.expLang=null; S.view="qresult"; render();
 }
 function mbRemove(qid){
   if(!window.confirm(hT("rmConfirm")))return;
@@ -845,20 +923,22 @@ async function loadHwList(){
   S.T.hwLoading=false; if(S.view==="teacher")render(true);
 }
 function hwUsed(f){ const u=new Set(); (S.T.hw||[]).forEach(a=>{ if(a.id!==f.id&&a.classes.some(c=>f.classes.has(c))) a.qids.forEach(q=>u.add(q)); }); return u; }
-function hwPool(f,all){ const u=(f.avoid&&!all)?hwUsed(f):null; return S.Q.filter(q=>(!f.topics.size||topicsOf(q).some(x=>f.topics.has(x)))&&(!f.years.size||f.years.has(q.year))&&!(u&&u.has(q.id))); }
+function hwPool(f,all){ const u=(f.avoid&&!all)?hwUsed(f):null; return S.Q.filter(q=>(!f.topics.size||topicsOf(q).some(x=>f.topics.has(x)))&&(!f.years.size||f.years.has(q.year))&&inSec(q,f.sec||"all")&&!(u&&u.has(q.id))); }
 function newHwForm(a){
-  const now=Date.now();
-  if(a) return {id:a.id,title:a.title,classes:new Set(a.classes),topics:new Set(a.topics||[]),years:new Set(),n:a.qids.length,limit:a.limit||"",once:!!a.once,avoid:true,start:d2s(a.start||now),due:d2s(a.due||now+7*864e5),qids:[...a.qids],kw:"",edit:true};
-  return {id:null,title:"",classes:new Set(),topics:new Set(),years:new Set(),n:10,limit:"",once:false,avoid:true,start:d2s(now),due:d2s(now+7*864e5),qids:[],kw:""};
+  const now=Date.now(), dueDef=new Date(now+7*864e5); dueDef.setHours(23,59,0,0);
+  if(a) return {id:a.id,title:a.title,classes:new Set(a.classes),topics:new Set(a.topics||[]),years:new Set(),sec:"all",n:a.qids.length,limit:a.limit||"",once:!!a.once,avoid:true,start:dt2s(a.start||now),due:dt2s(a.due||dueDef.getTime()),qids:[...a.qids],kw:"",edit:true};
+  return {id:null,title:"",classes:new Set(),topics:new Set(),years:new Set(),sec:"all",n:10,limit:"",once:false,avoid:true,start:dt2s(now),due:dt2s(dueDef.getTime()),qids:[],kw:""};
 }
 function vHw(){
   const T=S.T; if(T.hwRes) return vHwRes(); if(T.hwForm) return vHwForm();
   if(T.hwLoading||!T.hw) return `<div class="card mut">${t("loading")}</div>`;
+  const list=T.hwMine&&S.user?T.hw.filter(a=>!a.by||a.by===S.user.id):T.hw;
   const btn=(a,k,l)=>`<button class="btn soft" data-${k}="${esc(a.id)}" style="padding:5px 12px;font-size:13px">${hT(l)}</button>`;
-  const rows=T.hw.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td>${a.classes.map(tgtName).join(", ")}</td><td>${a.qids.length}</td><td>${a.limit?a.limit+" "+t("minUnit"):hT("noLimit")}</td><td>${fdate(a.created)}</td><td>${fdate(a.start)}</td><td>${fdate(a.due)}</td>
-    <td>${a.submitted}/${a.eligible}</td><td>${a.avg==null?"–":a.avg+"%"}</td><td style="white-space:nowrap">${btn(a,"hwres","hwRes")} ${btn(a,"hwe","hwEdit")} ${btn(a,"hwdup","hwDup")} ${btn(a,"hwx","hwDel")}</td></tr>`).join("");
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${t("tabHw")}</h3><button class="btn" id="hwNew">${hT("newHw")}</button></div>
-   ${T.hw.length?`<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>${hT("hwName")}</th><th>${t("cClass")}</th><th>${hT("hwCQ")}</th><th>${hT("hwCLimit")}</th><th>${hT("hwCCreated")}</th><th>${hT("hwCStart")}</th><th>${hT("hwCDue")}</th><th>${hT("hwCDone")}</th><th>${hT("hwCAvg")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+  const rows=list.map(a=>{ const mine=!a.by||!S.user||a.by===S.user.id;
+    return `<tr><td><b>${esc(a.title)}</b></td><td>${a.classes.map(tgtName).join(", ")}</td><td>${a.qids.length}</td><td>${a.limit?a.limit+" "+t("minUnit"):hT("noLimit")}</td><td>${esc(a.byName||a.by||"–")}</td><td>${fdtShort(a.start)}</td><td>${fdtShort(a.due)}</td>
+    <td>${a.submitted}/${a.eligible}</td><td>${a.avg==null?"–":a.avg+"%"}</td><td style="white-space:nowrap">${btn(a,"hwres","hwRes")} ${mine?btn(a,"hwe","hwEdit")+" ":""}${btn(a,"hwdup","hwDup")}${mine?" "+btn(a,"hwx","hwDel"):""}</td></tr>`}).join("");
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${t("tabHw")}</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="hwMine" ${T.hwMine?"checked":""}> ${hT("hwMineOnly")}</label><button class="btn" id="hwNew">${hT("newHw")}</button></div></div>
+   ${list.length?`<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>${hT("hwName")}</th><th>${t("cClass")}</th><th>${hT("hwCQ")}</th><th>${hT("hwCLimit")}</th><th>${hT("hwBy")}</th><th>${hT("hwCStart")}</th><th>${hT("hwCDue")}</th><th>${hT("hwCDone")}</th><th>${hT("hwCAvg")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="mut" style="padding:12px 0">${hT("hwEmpty")}</div>`}</div>`;
 }
 function vHwForm(){
@@ -878,11 +958,15 @@ function vHwForm(){
     ${(S.T.groups||[]).length?`<div class="label">${hT("grpGroupsL")}</div><div class="chips">${(S.T.groups||[]).map(g=>`<button class="chip ${f.classes.has("g:"+g.id)?"on":""}" data-hwc="g:${esc(g.id)}">👥 ${esc(g.name)} (${g.members.length})</button>`).join("")}</div>`:""}
     <div class="hwcols"><div><div class="label">${hT("hwTopics")}</div><div class="hwlist">${chips(Array.from({length:MAXT},(_,i)=>i+1),"data-hwt",f.topics,u=>u+". "+esc(luName(u)))}</div></div>
     <div><div class="label">${hT("hwYears")}</div><div class="hwlist">${chips(years,"data-hwy",f.years,yLabel)}</div></div></div>
+    <div class="label">${t("secL")}</div><div class="chips">
+      <button class="chip ${(f.sec||"all")==="all"?"on":""}" data-hws="all">${t("secAll")}</button>
+      <button class="chip ${f.sec==="A"?"on":""}" data-hws="A">${t("secA")}</button>
+      <button class="chip ${f.sec==="B"?"on":""}" data-hws="B">${t("secB")}</button></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
       <div><div class="label">${hT("hwCount")}</div><input id="hwN" type="number" min="1" max="100" value="${esc(String(f.n))}" style="width:100px;${inp}"></div>
       <div><div class="label">${hT("hwLimit")}</div><input id="hwLimit" type="number" min="0" max="300" value="${esc(String(f.limit))}" style="width:120px;${inp}"></div>
-      <div><div class="label">${hT("hwStart")}</div><input id="hwStart" type="date" value="${esc(f.start)}" style="${inp}"></div>
-      <div><div class="label">${hT("hwDue")}</div><input id="hwDue" type="date" value="${esc(f.due)}" style="${inp}"></div></div>
+      <div><div class="label">${hT("hwStart")}</div><input id="hwStart" type="datetime-local" value="${esc(f.start)}" style="${inp}"></div>
+      <div><div class="label">${hT("hwDue")}</div><input id="hwDue" type="datetime-local" value="${esc(f.due)}" style="${inp}"></div></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="hwOnce" ${f.once?"checked":""}> ${hT("hwOnce")}</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="hwAvoid" ${f.avoid?"checked":""}> ${hT("hwAvoid",allPool.filter(q=>usedSet.has(q.id)).length)}</label>
     <div class="match" style="margin-top:12px">${hT("hwPool",pool.length)}</div>
@@ -900,30 +984,43 @@ function previewQ(id){
   document.body.appendChild(o); o.querySelector("#pvBoard").onclick=()=>{o.remove();openBoard(id)}; o.querySelector("#pvClose").onclick=()=>o.remove(); o.addEventListener("click",ev=>{if(ev.target===o)o.remove()}); typeset(o);
 }
 
+function distSeg(px,py,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+  if(!l2) return Math.hypot(px-ax,py-ay);
+  const u=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2));
+  return Math.hypot(px-(ax+u*dx),py-(ay+u*dy));
+}
 function openBoard(id,stu){
   const q=S.Q.find(x=>x.id===id); if(!q)return;
   const o=document.createElement("div"); o.className="bd";
   const cols=["#111111","#e0252d","#1a56db","#119a6b"]; let tool="pen", color=cols[0], size=3, show=false, strokes=[], hist=[], cur=null, raf=0;
   const exp=()=>S.lang==="zh"?(q.exp_zh||q.exp_en):(q.exp_en||q.exp_zh);
+  const Z=stu&&S.view==="quiz"?S.quiz:null;
+  const curAns=()=>Z?(Z.mode==="quiz"?Z.ans[Z.i]:Z.pick):null;
+  const ansBtns=Z?`<span style="margin-left:4px;font-size:12px;opacity:.8">${hT("bdAnsL")}:</span>`+["A","B","C","D"].map(L=>`<button class="bdans${curAns()===L?" on":""}" data-bda="${L}" ${Z.mode!=="quiz"&&Z.pick!=null?"disabled":""}>${L}</button>`).join(""):"";
   o.innerHTML=`<div class="bdbar">${cols.map((c,i)=>`<button class="sw${i?"":" on"}" data-c="${c}" style="background:${c}"></button>`).join("")}
     <button data-t="pen" class="on">✏️ ${hT("bdPen")}</button><button data-t="hi">🖍 ${hT("bdHi")}</button><button data-t="line">／ ${hT("bdLine")}</button><button data-t="er">🧽 ${hT("bdEr")}</button><button data-t="move">✋ ${hT("bdMove")}</button>
     <button data-s="2">${hT("bdWidth")} S</button><button data-s="4" class="on">M</button><button data-s="8">L</button>
-    <button id="bdUndo">${hT("bdUndo")}</button><button id="bdClear">${hT("bdClear")}</button>${stu?"":`<button id="bdShow">${hT("bdShow")}</button>`}<button id="bdFull">⛶</button><span class="sp"></span><button id="bdX">${hT("bdClose")}</button></div>
+    <button id="bdUndo">${hT("bdUndo")}</button><button id="bdClear">${hT("bdClear")}</button>${stu?ansBtns:`<button id="bdShow">${hT("bdShow")}</button>`}<button id="bdFull">⛶</button><span class="sp"></span><button id="bdX">${hT("bdClose")}</button></div>
     <div class="scr"><div class="wrap"><div class="paper"></div><canvas></canvas></div></div>`;
   document.body.appendChild(o);
   const scr=o.querySelector(".scr"), wrap=o.querySelector(".wrap"), paper=o.querySelector(".paper"), cv=o.querySelector("canvas"), ctx=cv.getContext("2d");
   const fillPaper=()=>{ paper.innerHTML=`<span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span><div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}
-    ${optHtml(q,L=>show&&L===q.answer?{cls:"right",mark:t("right"),dis:true}:{cls:"",mark:"",dis:true})}
+    ${optHtml(q,L=>show&&L===q.answer?{cls:"right",mark:t("right"),dis:true}:(stu&&curAns()===L?{cls:"pick",mark:"",dis:true}:{cls:"",mark:"",dis:true}))}
     ${show?`<div class="why"><span>${t("why")}</span></div><div>${rich(exp())}</div>`:""}<div class="small mut" style="margin-top:24px">${hT("bdHint")}</div>`; typeset(paper); };
   const draw=()=>{ raf=0; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); const d=window.devicePixelRatio||1; ctx.setTransform(d,0,0,d,0,0); ctx.lineCap="round"; ctx.lineJoin="round";
-    strokes.concat(cur?[cur]:[]).forEach(st=>{ ctx.beginPath(); ctx.strokeStyle=st.c; ctx.globalAlpha=st.hi?.35:1; ctx.lineWidth=st.hi?st.w*4:st.w; const p=st.p;
+    strokes.concat(cur&&!cur.er?[cur]:[]).forEach(st=>{ const p=st.p; if(!p||!p.length)return; ctx.beginPath(); ctx.strokeStyle=st.c; ctx.globalAlpha=st.hi?.35:1; ctx.lineWidth=st.hi?st.w*4:st.w;
       if(p.length===1){ ctx.moveTo(p[0][0],p[0][1]); ctx.lineTo(p[0][0]+.01,p[0][1]); } else { ctx.moveTo(p[0][0],p[0][1]); for(let i=1;i<p.length-1;i++){ const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2; ctx.quadraticCurveTo(p[i][0],p[i][1],mx,my);} const l=p[p.length-1]; ctx.lineTo(l[0],l[1]); }
       ctx.stroke(); }); ctx.globalAlpha=1; };
   const redraw=()=>{ if(!raf) raf=requestAnimationFrame(draw) };
   const size_=()=>{ const w=wrap.clientWidth, h=wrap.clientHeight, d=window.devicePixelRatio||1; cv.width=Math.round(w*d); cv.height=Math.round(h*d); cv.style.width=w+"px"; cv.style.height=h+"px"; draw(); };
   const ro=new ResizeObserver(size_); ro.observe(wrap);
   const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top] };
-  const eraseAt=(x,y)=>{ const hit=strokes.filter(st=>st.p.some(pt=>Math.hypot(pt[0]-x,pt[1]-y)<(st.hi?st.w*2:st.w)+14)); if(hit.length){ strokes=strokes.filter(s=>!hit.includes(s)); cur.del=(cur.del||[]).concat(hit); redraw(); } };
+  const hitStroke=(st,x,y)=>{ const rad=(st.hi?st.w*2:st.w)+14, p=st.p;
+    if(p.length===1) return Math.hypot(p[0][0]-x,p[0][1]-y)<rad;
+    for(let i=0;i<p.length-1;i++) if(distSeg(x,y,p[i][0],p[i][1],p[i+1][0],p[i+1][1])<rad) return true;
+    return false; };
+  const eraseAt=(x,y)=>{ const hit=strokes.filter(st=>hitStroke(st,x,y)); if(hit.length){ strokes=strokes.filter(s=>!hit.includes(s)); cur.del=(cur.del||[]).concat(hit); redraw(); } };
   let pid=null, penSeen=false, hold=0;
   const fix=(a,b)=>{ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy); if(L<1)return b; const ang=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI; if(ang<4)return [b[0],a[1]]; if(ang>86)return [a[0],b[1]]; return b; };
   const arm=()=>{ clearTimeout(hold); hold=setTimeout(()=>{ if(!cur||cur.er||cur.line||cur.snap||cur.p.length<3)return; const a=cur.p[0],b=cur.p[cur.p.length-1]; if(Math.hypot(b[0]-a[0],b[1]-a[1])<30)return; cur.snap=true; cur.p=[a,fix(a,b)]; redraw(); },700); };
@@ -943,8 +1040,15 @@ function openBoard(id,stu){
   o.querySelector("#bdUndo").onclick=()=>{ const h=hist.pop(); if(!h)return; if(h.t==="add") strokes=strokes.filter(s=>s!==h.s); else strokes=strokes.concat(h.l); redraw(); };
   o.querySelector("#bdClear").onclick=()=>{ if(strokes.length&&window.confirm(hT("bdClear")+"？")){ strokes=[]; hist=[]; redraw(); } };
   if(!stu) o.querySelector("#bdShow").onclick=e=>{ show=!show; e.currentTarget.textContent=hT(show?"bdHide":"bdShow"); fillPaper(); };
+  if(Z) o.querySelectorAll("[data-bda]").forEach(b=>b.onclick=()=>{
+    const L=b.dataset.bda;
+    if(Z.mode==="quiz"){ Z.ans[Z.i]=L; saveQuizDraft(); o.querySelectorAll("[data-bda]").forEach(x=>x.classList.toggle("on",x===b)); fillPaper(); render(true); }
+    else if(Z.pick==null){ cleanup(); o.remove(); choose(L); }
+  });
   o.querySelector("#bdFull").onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else o.requestFullscreen&&o.requestFullscreen(); }catch(x){} };
-  const close=()=>{ if(!stu&&strokes.length&&!window.confirm(hT("bdConfirm")))return; ro.disconnect(); document.removeEventListener("keydown",key); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(x){} o.remove(); };
+  const cleanup=()=>{ clearTimeout(hold); ro.disconnect(); document.removeEventListener("keydown",key); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(x){} };
+  o._cleanup=cleanup;
+  const close=()=>{ if(!stu&&strokes.length&&!window.confirm(hT("bdConfirm")))return; cleanup(); o.remove(); };
   const key=e=>{ if(e.key==="Escape") close(); else if((e.ctrlKey||e.metaKey)&&e.key==="z"){ e.preventDefault(); o.querySelector("#bdUndo").click(); } };
   document.addEventListener("keydown",key); o.querySelector("#bdX").onclick=close;
   fillPaper(); setMode(); size_();
@@ -952,17 +1056,18 @@ function openBoard(id,stu){
 async function saveHw(){
   const f=S.T.hwForm;
   if(!f.title.trim()) return toast(hT("hwNeedTitle")); if(!f.classes.size) return toast(hT("hwNeedClass")); if(!f.qids.length) return toast(hT("hwNeedQ"));
-  const start=new Date(f.start+"T00:00:00").getTime(), due=new Date(f.due+"T23:59:59").getTime();
+  const parseDt=(s,end)=>new Date(s.includes("T")?s:s+(end?"T23:59:59":"T00:00:00")).getTime();
+  const start=parseDt(f.start,false), due=parseDt(f.due,true);
   if(!(start>0&&due>0)||due<start) return toast(hT("hwDates"));
   const ids=new Set(); (S.T.gStu||[]).forEach(x=>{ if(f.classes.has(x.cls))ids.add(x.id) }); (S.T.groups||[]).forEach(g=>{ if(f.classes.has("g:"+g.id))g.members.forEach(m=>ids.add(m)) });
   const lim=Math.max(0,Math.round(+f.limit)||0);
-  if(!window.confirm(hT("hwConfirm",f.title.trim(),[...f.classes].map(c=>c.indexOf("g:")===0?((S.T.groups||[]).find(g=>"g:"+g.id===c)||{name:"?"}).name:c).join(", "),ids.size,f.qids.length,f.due,lim,f.once))) return;
+  if(!window.confirm(hT("hwConfirm",f.title.trim(),[...f.classes].map(c=>c.indexOf("g:")===0?((S.T.groups||[]).find(g=>"g:"+g.id===c)||{name:"?"}).name:c).join(", "),ids.size,f.qids.length,fdtShort(due),lim,f.once))) return;
   try{ await api("tHwSave",{id:f.id,title:f.title.trim(),classes:[...f.classes],topics:[...f.topics],qids:f.qids,limit:lim,once:!!f.once,start,due});
     S.T.hwForm=null; toast(hT("hwSaved")); loadHwList(); }
   catch(e){ toast(e.message); }
 }
 async function openHwRes(id){
-  S.T.hwRes={id,loading:true}; render(true);
+  S.T.hwRes={id,loading:true}; S.T.hwResCls=""; S.T.hwResMiss=false; render(true);
   try{ S.T.hwRes={id,data:await api("tHwResult",{id})}; }catch(e){ S.T.hwRes={id,err:e.message}; }
   if(S.view==="teacher")render(true);
 }
@@ -970,19 +1075,24 @@ function vHwRes(){
   const R=S.T.hwRes, back=`<a href="#" id="hwBack" style="color:var(--pri);font-weight:600;text-decoration:none;display:inline-block;margin-bottom:12px">${t("detailBack")}</a>`;
   if(R.loading) return `<div class="card">${back}<div class="mut">${t("loading")}</div></div>`;
   if(R.err) return `<div class="card">${back}<div class="err">${esc(R.err)}</div></div>`;
-  const D=R.data, a=D.assignment, n=a.qids.length, st=[...D.students].sort((x,y)=>(x.cls>y.cls?1:x.cls<y.cls?-1:0)||(x.name>y.name?1:-1));
-  const sub=st.filter(s=>s.n>0), avg=sub.length?Math.round(100*sub.reduce((x,s)=>x+s.score/Math.max(1,n),0)/sub.length):null;
+  const D=R.data, a=D.assignment, n=a.qids.length, allSt=[...D.students].sort((x,y)=>(x.cls>y.cls?1:x.cls<y.cls?-1:0)||(x.name>y.name?1:-1));
+  const resClasses=[...new Set(allSt.map(s=>s.cls).filter(Boolean))].sort();
+  const st=allSt.filter(s=>(!S.T.hwResCls||s.cls===S.T.hwResCls)&&(!S.T.hwResMiss||s.n===0));
+  const sub=allSt.filter(s=>s.n>0), avg=sub.length?Math.round(100*sub.reduce((x,s)=>x+s.score/Math.max(1,n),0)/sub.length):null;
   const chip=s=>s.n===0?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${hT("rMiss")}</span>`
     :s.n<n?`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("rPartial",s.n,n)}</span>`
     :s.late?`<span class="pillst" style="background:#fff3cd;color:#8a6d00">${hT("rLate")}</span>`:`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">${hT("rOk")}</span>`;
-  const mark=(s,q)=>{const x=s.ans[q]; return x?`<td style="text-align:center;color:${x.c?"var(--ok)":"var(--bad)"};font-weight:700">${x.c?"✓":"✕"}</td>`:`<td style="text-align:center" class="mut">–</td>`};
+  const mark=(s,q)=>{const x=s.ans[q]; return x?`<td style="text-align:center;color:${x.c?"var(--ok)":"var(--bad)"};font-weight:700">${x.c?"✓":esc(x.ch||"✕")}</td>`:`<td style="text-align:center" class="mut">–</td>`};
   return `<div class="card">${back}<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">${esc(a.title)}</h2>
-      <div class="mut small">${a.classes.map(tgtName).join(", ")} · ${hT("hwMeta",n,a.limit,fdate(a.due))}</div></div><button class="btn soft" id="hwExport">${hT("rExport")}</button></div>
-    <div class="tiles" style="margin-top:14px"><div class="tile"><b>${st.length}</b><span>${hT("rEligible")}</span></div><div class="tile ok"><b>${sub.length}</b><span>${hT("rSubmitted")}</span></div>
-      <div class="tile bad"><b>${st.length-sub.length}</b><span>${hT("rMissing")}</span></div><div class="tile ok"><b>${avg==null?"–":avg+"%"}</b><span>${hT("rAvg")}</span></div></div></div>
-  <div class="card"><h3>${hT("rStu")}</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t("cName")}</th><th>${t("cClass")}</th><th>${hT("rStatus")}</th><th>${hT("rScore")}</th><th>${hT("rTime")}</th>${a.qids.map((_,i)=>`<th style="text-align:center">${i+1}</th>`).join("")}</tr></thead><tbody>
+      <div class="mut small">${a.classes.map(tgtName).join(", ")} · ${hT("hwMeta",n,a.limit,fdtShort(a.due))}</div></div><button class="btn soft" id="hwExport">${hT("rExport")}</button></div>
+    <div class="tiles" style="margin-top:14px"><div class="tile"><b>${allSt.length}</b><span>${hT("rEligible")}</span></div><div class="tile ok"><b>${sub.length}</b><span>${hT("rSubmitted")}</span></div>
+      <div class="tile bad"><b>${allSt.length-sub.length}</b><span>${hT("rMissing")}</span></div><div class="tile ok"><b>${avg==null?"–":avg+"%"}</b><span>${hT("rAvg")}</span></div></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">${hT("rStu")} (${st.length})</h3>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${resClasses.length>1?`<select class="sel" id="hwResCls"><option value="">${t("allClasses")}</option>${resClasses.map(c=>`<option value="${esc(c)}" ${c===S.T.hwResCls?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
+    <label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="hwResMiss" ${S.T.hwResMiss?"checked":""}> ${hT("rMissOnly")}</label></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t("cName")}</th><th>${t("cClass")}</th><th>${hT("rStatus")}</th><th>${hT("rScore")}</th><th>${hT("rTime")}</th>${a.qids.map((_,i)=>`<th style="text-align:center">${i+1}</th>`).join("")}</tr></thead><tbody>
     ${st.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${chip(s)}</td><td>${s.n?`${s.score}/${n} (${pct(s.score,n)}%)`:"–"}</td><td>${s.ts?fdt(s.ts):"–"}</td>${a.qids.map(q=>mark(s,q)).join("")}</tr>`).join("")}</tbody></table></div></div>
-  ${weakHtml(D,st)}
+  ${weakHtml(D,allSt)}
   <div class="card"><h3>${hT("rByQ")}</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>${t("cQ")}</th><th>${t("cAcc")}</th><th>${hT("rWrong")}</th></tr></thead><tbody>
     ${D.questions.map((q,i)=>`<tr><td>${i+1}</td><td><div class="small mut">${qTag(q.qid)}</div><div style="max-width:420px;overflow-wrap:anywhere">${stemOf(q.qid)}</div></td>
       <td style="${q.att&&pct(q.ok,q.att)<50?"color:var(--bad);font-weight:700":""}">${q.att?pct(q.ok,q.att)+"%":"–"}</td><td>${q.topWrong?`${q.topWrong} <span class="mut small">(${q.topWrongN})</span>`:"–"}</td></tr>`).join("")}</tbody></table></div></div>`;
@@ -1010,11 +1120,14 @@ function bindHw(){
   const T=S.T, f=T.hwForm, on=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener("click",ev=>{ev.preventDefault();fn(e)}));
   if(T.tab!=="hw")return;
   on("#hwNew",()=>{T.hwForm=newHwForm();render()});
+  const hm=$("#hwMine"); if(hm) hm.onchange=()=>{T.hwMine=hm.checked;render(true)};
   on("[data-hwe]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwe); if(a){T.hwForm=newHwForm(a);render()}});
-  on("[data-hwdup]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwdup); if(a){const f=newHwForm(a); f.id=null; f.edit=false; f.title=a.title+hT("hwDupTitle"); f.classes=new Set(); const n=Date.now(); f.start=d2s(n); f.due=d2s(n+7*864e5); T.hwForm=f; render()}});
+  on("[data-hwdup]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwdup); if(a){const f=newHwForm(a); f.id=null; f.edit=false; f.title=a.title+hT("hwDupTitle"); f.classes=new Set(); const n=Date.now(), dd=new Date(n+7*864e5); dd.setHours(23,59,0,0); f.start=dt2s(n); f.due=dt2s(dd.getTime()); T.hwForm=f; render()}});
   on("[data-hwx]",async e=>{ if(!window.confirm(hT("hwDelConfirm")))return; try{await api("tHwDelete",{id:e.dataset.hwx})}catch(x){toast(x.message)} loadHwList(); });
   on("[data-hwres]",e=>openHwRes(e.dataset.hwres));
   on("#hwBack",()=>{T.hwRes=null;render(true)}); on("#hwExport",exportHwCSV);
+  const rc=$("#hwResCls"); if(rc) rc.onchange=()=>{T.hwResCls=rc.value;render(true)};
+  const rm=$("#hwResMiss"); if(rm) rm.onchange=()=>{T.hwResMiss=rm.checked;render(true)};
   if(T.hwRes) on("[data-hwv]",e=>previewQ(e.dataset.hwv));
   on("#hwWeakNew",()=>{ const R=T.hwRes; if(!R||!R.data)return; const W=weakList(R.data); const f=newHwForm(); f.title=R.data.assignment.title+hT("hwWeakSuffix"); f.qids=W.map(w=>w.qid); f.n=f.qids.length; T.hwRes=null; T.hwForm=f; render(); });
   if(!f)return;
@@ -1025,6 +1138,7 @@ function bindHw(){
   on("[data-hwc]",e=>{tog(f.classes,e.dataset.hwc);render(true)});
   on("[data-hwt]",e=>{tog(f.topics,+e.dataset.hwt);render(true)});
   on("[data-hwy]",e=>{tog(f.years,+e.dataset.hwy);render(true)});
+  on("[data-hws]",e=>{f.sec=e.dataset.hws;render(true)});
   on("#hwPick",()=>{ const n=Math.max(1,Math.min(100,Math.round(+f.n)||10)); f.n=n; const pl=hwPool(f); f.qids=shuffle(pl).slice(0,n).map(q=>q.id); render(true); if(pl.length<n)toast(hT("hwShort",pl.length,n)) });
   on("[data-hwr]",e=>{ const i=+e.dataset.hwr, cand=hwPool(f).filter(q=>!f.qids.includes(q.id)); if(!cand.length){toast(hT("hwNoSwap"));return} f.qids[i]=cand[Math.floor(Math.random()*cand.length)].id; render(true); previewQ(f.qids[i]) });
   on("[data-hwd]",e=>{ f.qids.splice(+e.dataset.hwd,1); render(true) });
@@ -1107,13 +1221,13 @@ function openPw(){
 }
 $("#pwBtn").onclick=openPw;
 $("#roleBtn").onclick=()=>{ if(S.view==="teacher"){S.view="home"} else {S.view="teacher"; if(!S.T.data)loadTeacher()} render(); };
-document.addEventListener("keydown",e=>{ if(S.view!=="quiz"||e.target.tagName==="INPUT")return; const Z=S.quiz,k=e.key.toUpperCase();
+document.addEventListener("keydown",e=>{ if(S.view!=="quiz"||e.target.tagName==="INPUT"||document.querySelector(".bd,.ov"))return; const Z=S.quiz,k=e.key.toUpperCase();
   if(Z.mode==="quiz"){
-    if(k.length===1&&"ABCD".includes(k)){Z.ans[Z.i]=k;render(true)}
-    else if(e.key==="ArrowRight"&&Z.i<Z.list.length-1){Z.i++;render()} else if(e.key==="ArrowLeft"&&Z.i>0){Z.i--;render()}
+    if(k.length===1&&"ABCD".includes(k)){Z.ans[Z.i]=k;saveQuizDraft();render(true)}
+    else if(e.key==="ArrowRight"&&Z.i<Z.list.length-1){Z.i++;saveQuizDraft();render()} else if(e.key==="ArrowLeft"&&Z.i>0){Z.i--;saveQuizDraft();render()}
     return; }
   if(k.length===1&&"ABCD".includes(k))choose(k); else if((e.key==="Enter"||e.key==="ArrowRight")&&Z.pick!=null)$("#next")?.click(); });
-(async()=>{ try{ const s=JSON.parse(store.get("sess")||"null"); if(s&&s.token&&CONFIG.API_URL){S.token=s.token;S.user=s.user;await boot();S.view=(S.user&&S.user.role==="teacher")?"teacher":"home"; if(S.view==="teacher")setTimeout(loadTeacher,0)} }catch(e){S.view="login"} render(); })();
+(async()=>{ try{ const s=JSON.parse(store.get("sess")||"null"); if(s&&s.token&&CONFIG.API_URL){S.token=s.token;S.user=s.user;await boot();if(S.user&&S.user.role==="teacher"){S.view="teacher";setTimeout(loadTeacher,0)} else if(!tryResumeQuiz()){S.view="home"}} }catch(e){S.view="login"} render(); })();
 </script>
 </body>
 </html>
