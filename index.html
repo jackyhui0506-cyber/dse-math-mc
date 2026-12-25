@@ -291,8 +291,9 @@ const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">"
 const rich = s => esc(s).replace(/\n/g,"<br>");
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]} return a };
+const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state; replaced at every sign-in so one teacher never sees data loaded for another
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
-  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:{groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}}, sort:"order", expLang:null, err:"" };
+  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), sort:"order", expLang:null, err:"" };
 const HWT={
  zh:{hwCont:"繼續",hwCont2:tm=>tm?`進行中，限時至 ${tm}`:"進行中",hwQuit:"離開這份練習？已作答的答案會保留在這部裝置，可以稍後繼續。",hwQuitT:"離開這份練習？已作答的答案會保留在這部裝置，但計時不會停止；時間到後再打開會自動交卷。",
   hwLoadErr:"未能載入老師派發的練習，請檢查網絡。",retry:"再試",obMsg:n=>`有 ${n} 次作答未能上載，已保留在這部裝置，會自動重試。請勿清除瀏覽器資料。`,obDrop:"放棄",obDropQ:"確定放棄未上載的作答？放棄後不能復原，老師亦不會見到。",obOnce:"這份練習之前已經提交過，今次作答沒有計算。",obOut:"仍有作答未上載。登出後會保留在這部裝置，下次在這裡登入時會再上載。確定登出？",hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
@@ -305,6 +306,7 @@ const HWT={
   hwAvoid:n=>`避開已派發給所選班別／組別的題目（目前排除 ${n} 題）`,hwUsedTag:"已派發過",hwShort:(a,b)=>`符合條件的新題只有 ${a} 題，少於 ${b} 題`,
   weakT:"答得差的題目",weakNone:"暫時未有答對率低於 60% 的題目",weakWho:"答錯：",weakDist:"選項分佈",weakNew:"用這些題目建立新練習",weakNote:"答對率低於 60%（以每位學生最新一次作答計）",weakCorrect:"正確",
   hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}\n\n確定派發？`,
+  scopeN:c=>`只顯示和統計你任教班別的學生：${c}`,scopeNone:"你的帳戶未設定任教班別，所以暫時看不到學生資料。請聯絡平台管理員。",scopeNo:"這不是你任教的班別或學生，不能查看或更改。",scopeAllMine:"全部任教班別",
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
  en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
@@ -318,6 +320,7 @@ const HWT={
   hwAvoid:n=>`Skip questions already assigned to the chosen classes/groups (${n} excluded)`,hwUsedTag:"Already assigned",hwShort:(a,b)=>`Only ${a} new matching questions, fewer than ${b}`,
   weakT:"Weak questions",weakNone:"No question is below 60% correct yet",weakWho:"Wrong: ",weakDist:"Answer spread",weakNew:"Create a new assignment from these",weakNote:"Correct rate below 60% (latest answer per student)",weakCorrect:"correct",
   hwWeakSuffix:" — review",hwHardTitle:"Hardest questions — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}\n\nProceed?`,
+  scopeN:c=>`Showing and counting only students in the classes you teach: ${c}`,scopeNone:"No classes are set for your account yet, so no student data is shown. Please contact the platform administrator.",scopeNo:"This is not a class or student you teach, so you cannot view or change it.",scopeAllMine:"All my classes",
   grpNew:"+ New group",grpName:"Group name",grpMem:n=>`Members (${n})`,grpEmpty:"No groups yet. Groups are private to you and can mix students from different classes.",grpPick:"Filter by class (then “Select all” adds the whole class)",grpSearchPh:"Search name or ID",grpSave:"Save group",grpDel:"Delete this group? Assignments already sent will no longer include its students.",grpNeedName:"Please enter a group name",grpTargets:"Send to: classes",grpGroupsL:"My groups",grpOnly:"(group)",grpUnknown:"(another teacher's group)",grpAll:"Select all",grpNone:"Clear",grpShown:n=>`${n} shown`,
   rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save."}};
 const hT=(k,...a)=>{ const v=HWT[S.lang][k]; return typeof v==="function"?v(...a):v };
@@ -756,12 +759,15 @@ function vMB(){
 }
 
 /* ============ Teacher dashboard ============ */
-function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
-async function loadTeacher(){ S.T.loading=true; S.T.err=""; render(true);
-  try{ S.T.data=await api("teacher",{cls:S.T.cls}); }catch(e){ S.T.err=e.message==="FORBIDDEN"?"Teacher access only":e.message; }
-  S.T.loading=false; if(S.view==="teacher")render(true); }
-async function loadStudent(sid){ S.T.detail={id:sid,loading:true}; render(true);
-  try{ S.T.detail=await api("teacherStudent",{sid}); }catch(e){ S.T.detail={id:sid,err:e.message}; } if(S.view==="teacher")render(true); }
+function afterLogin(){ S.T=newT(); if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
+/* The backend decides which classes a teacher may see. "teacher" returns scope:{all,classes}; an older backend returns none, and then nothing is limited here. */
+const scopeOf=()=>{const c=S.T.data?.scope; return c&&!c.all?c:null};
+const tErr=e=>e.message==="SCOPE"?hT("scopeNo"):e.message;
+async function loadTeacher(){ const T=S.T; T.loading=true; T.err=""; render(true);
+  try{ T.data=await api("teacher",{cls:T.cls}); }catch(e){ T.err=e.message==="FORBIDDEN"?"Teacher access only":tErr(e); if(e.message==="SCOPE"){T.cls="";T.data=null} }
+  T.loading=false; if(S.T===T&&S.view==="teacher")render(true); }
+async function loadStudent(sid){ const T=S.T; T.detail={id:sid,loading:true}; render(true); let d;
+  try{ d=await api("teacherStudent",{sid}); }catch(e){ d={id:sid,err:tErr(e)}; } T.detail=d; if(S.T===T&&S.view==="teacher")render(true); }
 const ago=ts=>{ if(!ts)return t("never"); const d=Math.floor((Date.now()-ts)/864e5); return d<=0?t("today"):d===1?t("yesterday"):t("daysAgo",d); };
 const qTag=id=>{ const q=S.Q.find(x=>x.id===id); return q?`${esc(srcTag(q))} · ${esc(topicTag(q))}`:esc(id); };
 const stemOf=id=>{ const q=S.Q.find(x=>x.id===id); return q?snip(q.q,80):""; };
@@ -771,13 +777,14 @@ function luBars(rows,key){ // rows: {lu, ok,att} for class; strand-coloured dot
     <span class="${r.att?"":"mut small"}" style="${r.att&&p<50?"color:var(--bad)":""}">${r.att?p+"%":"–"}</span></div>
     <div class="bar"><i class="r" style="width:${p}%"></i><i class="w" style="width:${r.att?100-p:0}%"></i></div><div class="mut small">${t("cAns")}: ${r.att}</div></div>`}).join(""); }
 function vTeacher(){
-  const T=S.T,d=T.data;
+  const T=S.T,d=T.data,sc=scopeOf();
   const head=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="font-size:24px;margin:0">${t("teacherT")}</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="sel" id="tcls"><option value="">${t("allClasses")}</option>${(d?.classes||[]).map(c=>`<option value="${esc(c)}" ${c===T.cls?"selected":""}>${esc(c)}</option>`).join("")}</select>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="sel" id="tcls"><option value="">${sc?hT("scopeAllMine"):t("allClasses")}</option>${(d?.classes||[]).map(c=>`<option value="${esc(c)}" ${c===T.cls?"selected":""}>${esc(c)}</option>`).join("")}</select>
     <button class="btn soft" id="trefresh" style="padding:8px 16px" title="${t("retry")}">⟳</button><button class="btn soft" id="texport" style="padding:8px 16px" ${d?"":"disabled"}>${t("exportCSV")}</button></div></div>
-    ${CONFIG.API_URL?"":`<div class="demo" style="margin:12px 0 0">${t("demoT")}</div>`}</div>`;
+    ${CONFIG.API_URL?"":`<div class="demo" style="margin:12px 0 0">${t("demoT")}</div>`}${sc&&sc.classes.length?`<div class="mut small" style="margin-top:8px">${esc(hT("scopeN",sc.classes.join(S.lang==="zh"?"、":", ")))}</div>`:""}</div>`;
   if(T.err) return head+`<div class="card err">${esc(T.err)}</div>`;
   if(!d) return head+`<div class="card mut">${t("loading")}</div>`;
+  if(sc&&!sc.classes.length) return head+`<div class="card"><div class="note" style="margin:0">${hT("scopeNone")}</div></div>`;
   if(T.detail) return head+vStudentDetail();
   const tabs=`<div class="chips" style="margin:0 0 14px">${[["overview","tabOv"],["students","tabSt"],["hard","tabHard"],["hw","tabHw"],["groups","tabGrp"]].map(([k,l])=>`<button class="chip ${T.tab===k?"on":""}" data-tab="${k}">${t(l)}</button>`).join("")}</div>`;
   let body="";
@@ -992,9 +999,9 @@ function mbRemove(qid){
   api("mbRemove",{qid}).catch(()=>toast("⚠ Not saved / 未能儲存")); render(true);
 }
 async function loadHwList(){
-  S.T.hwLoading=true; render(true);
-  try{ S.T.hw=(await api("tHwList")).assignments||[]; }catch(e){ S.T.hw=[]; toast(e.message); }
-  S.T.hwLoading=false; if(S.view==="teacher")render(true);
+  const T=S.T; T.hwLoading=true; render(true);
+  try{ T.hw=(await api("tHwList")).assignments||[]; }catch(e){ T.hw=[]; toast(tErr(e)); }
+  T.hwLoading=false; if(S.T===T&&S.view==="teacher")render(true);
 }
 function hwUsed(f){ const u=new Set(); (S.T.hw||[]).forEach(a=>{ if(a.id!==f.id&&a.classes.some(c=>f.classes.has(c))) a.qids.forEach(q=>u.add(q)); }); return u; }
 function hwPool(f,all){ const u=(f.avoid&&!all)?hwUsed(f):null; return S.Q.filter(q=>(!f.topics.size||topicsOf(q).some(x=>f.topics.has(x)))&&(!f.years.size||f.years.has(q.year))&&inSec(q,f.sec||"all")&&!(u&&u.has(q.id))); }
@@ -1016,7 +1023,7 @@ function vHw(){
      :`<div class="mut" style="padding:12px 0">${hT("hwEmpty")}</div>`}</div>`;
 }
 function vHwForm(){
-  const f=S.T.hwForm, classes=S.T.data?.classes||[], pool=hwPool(f), years=[...new Set(S.Q.map(q=>q.year))].sort((a,b)=>b-a);
+  const f=S.T.hwForm, classes=[...new Set([...(S.T.data?.classes||[]),...[...f.classes].filter(c=>c.indexOf("g:")!==0)])], pool=hwPool(f), years=[...new Set(S.Q.map(q=>q.year))].sort((a,b)=>b-a);
   const chips=(arr,att,sel,lab)=>arr.map(v=>`<button class="chip ${sel.has(v)?"on":""}" ${att}="${esc(String(v))}">${lab(v)}</button>`).join("");
   const kw=(f.kw||"").trim().toLowerCase();
   const usedSet=hwUsed(f), allPool=hwPool(f,true), found=kw?allPool.filter(q=>!f.qids.includes(q.id)&&(q.id.toLowerCase().includes(kw)||(srcTag(q)+" "+topicTag(q)).toLowerCase().includes(kw)||String(q.q).toLowerCase().includes(kw))).slice(0,15):[];
@@ -1138,12 +1145,12 @@ async function saveHw(){
   if(!window.confirm(hT("hwConfirm",f.title.trim(),[...f.classes].map(c=>c.indexOf("g:")===0?((S.T.groups||[]).find(g=>"g:"+g.id===c)||{name:"?"}).name:c).join(", "),ids.size,f.qids.length,fdtShort(due),lim,f.once))) return;
   try{ await api("tHwSave",{id:f.id,title:f.title.trim(),classes:[...f.classes],topics:[...f.topics],qids:f.qids,limit:lim,once:!!f.once,start,due});
     S.T.hwForm=null; toast(hT("hwSaved")); loadHwList(); }
-  catch(e){ toast(e.message); }
+  catch(e){ toast(tErr(e)); }
 }
 async function openHwRes(id){
-  S.T.hwRes={id,loading:true}; S.T.hwResCls=""; S.T.hwResMiss=false; render(true);
-  try{ S.T.hwRes={id,data:await api("tHwResult",{id})}; }catch(e){ S.T.hwRes={id,err:e.message}; }
-  if(S.view==="teacher")render(true);
+  const T=S.T; T.hwRes={id,loading:true}; T.hwResCls=""; T.hwResMiss=false; render(true); let r;
+  try{ r={id,data:await api("tHwResult",{id})}; }catch(e){ r={id,err:tErr(e)}; } T.hwRes=r;
+  if(S.T===T&&S.view==="teacher")render(true);
 }
 function vHwRes(){
   const R=S.T.hwRes, back=`<a href="#" id="hwBack" style="color:var(--pri);font-weight:600;text-decoration:none;display:inline-block;margin-bottom:12px">${t("detailBack")}</a>`;
@@ -1197,7 +1204,7 @@ function bindHw(){
   const hm=$("#hwMine"); if(hm) hm.onchange=()=>{T.hwMine=hm.checked;render(true)};
   on("[data-hwe]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwe); if(a){T.hwForm=newHwForm(a);render()}});
   on("[data-hwdup]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwdup); if(a){const f=newHwForm(a); f.id=null; f.edit=false; f.title=a.title+hT("hwDupTitle"); f.classes=new Set(); const n=Date.now(), dd=new Date(n+7*864e5); dd.setHours(23,59,0,0); f.start=dt2s(n); f.due=dt2s(dd.getTime()); T.hwForm=f; render()}});
-  on("[data-hwx]",async e=>{ if(!window.confirm(hT("hwDelConfirm")))return; try{await api("tHwDelete",{id:e.dataset.hwx})}catch(x){toast(x.message)} loadHwList(); });
+  on("[data-hwx]",async e=>{ if(!window.confirm(hT("hwDelConfirm")))return; try{await api("tHwDelete",{id:e.dataset.hwx})}catch(x){toast(tErr(x))} loadHwList(); });
   on("[data-hwres]",e=>openHwRes(e.dataset.hwres));
   on("#hwBack",()=>{T.hwRes=null;render(true)}); on("#hwExport",exportHwCSV);
   const rc=$("#hwResCls"); if(rc) rc.onchange=()=>{T.hwResCls=rc.value;render(true)};
@@ -1223,8 +1230,9 @@ function bindHw(){
 
 /* ============ Teacher groups ============ */
 async function loadGroups(){
-  try{ const r=await api("tGroupList"); S.T.groups=r.groups||[]; S.T.gStu=r.students||[]; S.T.grpErr=""; }catch(e){ S.T.groups=[]; S.T.gStu=[]; S.T.grpErr=e.message; toast(e.message); }
-  if(S.view==="teacher")render(true);
+  const T=S.T;
+  try{ const r=await api("tGroupList"); T.groups=r.groups||[]; T.gStu=r.students||[]; T.grpErr=""; }catch(e){ T.groups=[]; T.gStu=[]; T.grpErr=tErr(e); toast(tErr(e)); }
+  if(S.T===T&&S.view==="teacher")render(true);
 }
 function vGroups(){
   const T=S.T; if(!T.groups) return `<div class="card mut">${t("loading")}</div>`;
@@ -1250,7 +1258,7 @@ function vGroupForm(){
 }
 async function saveGroup(){
   const f=S.T.grpForm; if(!f.name.trim()) return toast(hT("grpNeedName"));
-  try{ await api("tGroupSave",{id:f.id,name:f.name.trim(),members:[...f.members]}); S.T.grpForm=null; toast(hT("hwSaved")); await loadGroups(); }catch(e){ toast(e.message); }
+  try{ await api("tGroupSave",{id:f.id,name:f.name.trim(),members:[...f.members]}); S.T.grpForm=null; toast(hT("hwSaved")); await loadGroups(); }catch(e){ toast(tErr(e)); }
 }
 /* live search box: re-render the list while typing, keep focus/caret, wait for IME (Chinese) composition to finish */
 function liveSearch(id,set){
