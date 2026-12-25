@@ -60,6 +60,10 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
       e.querySelectorAll('.katex').forEach(x=>x.remove()); return /\$(?!\d)|\\[a-z]+/i.test(e.textContent);   // $ before a digit is money, e.g. $46 000
     }).map(q=>q.id));
     check(`數學符號（${Q.length} 題示範題）`,!bad.length,bad.join(', '));
+    // Every question page at phone width: nothing may push the page or an option sideways
+    const wide=await p.evaluate(()=>{ const o=[]; for(const q of S.Q){ const w=q.answer==='A'?'B':'A'; S.quiz={mode:'ex',list:[q],i:0,res:[false],pick:w}; S.view='quiz'; render(true);
+      if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.opt .t')].some(e=>e.scrollWidth>e.clientWidth+1))o.push(q.id); } return o; });
+    check('每題手機版冇超出畫面',!wide.length,wide.join(', '));
     console.log('未測試：真實題目圖片（題庫喺後台，要用測試帳號登入睇）');
     check('冇 JavaScript 錯誤',!errs.length,errs.join(' | '));
   } finally { await browser.close(); }
