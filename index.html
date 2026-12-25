@@ -207,7 +207,7 @@ const T = {
   byTopic:"By topic",byStrand:"By strand",order:"Syllabus order",work:"Needs most work",rightL:"Right (latest answer)",wrongL:"Still wrong",notT:"Not tried",
   rwn:(r,w,n,t)=>`${r} right · ${w} wrong · ${n} not tried · ${t} questions`,notStarted:"Not started",last8:"Last 8 weeks",week:(n,p)=>`This week: ${n} answers, ${p}% correct.`,
   radarL1:"Correct now (% of questions tried)",radarL2:"Questions tried (% of strand)",demo:"Demo mode: sample questions only, progress is saved in this browser. Set CONFIG.API_URL to connect the Google Sheet.",
-  noQ:"No questions match. Try other topics or years.",loading:"Loading…",chPw:"Change password",oldPw:"Current password",newPw:"New password (at least 6 characters)",newPw2:"Confirm new password",save:"Save",cancel:"Cancel",pwShort:"New password must be at least 6 characters.",pwMismatch:"The two new passwords do not match.",pwOldBad:"Current password is incorrect.",pwDone:"Password changed.",badLogin:"Wrong ID or password.",
+  noQ:"No questions match. Try other topics or years.",loading:"Loading…",chPw:"Change password",oldPw:"Current password",newPw:"New password (at least 6 characters)",newPw2:"Confirm new password",save:"Save",cancel:"Cancel",pwShort:"New password must be at least 6 characters.",pwMismatch:"The two new passwords do not match.",pwOldBad:"Current password is incorrect.",pwDone:"Password changed.",setPwT:"Set your own password",setPwN:"You are using a starting or reset password. Choose your own password to continue.",pwSame:"The new password must be different from the current one.",pwCommon:"This is the shared starting password. Please choose another one.",resetPwNote:"They will be asked to set their own password at the next sign-in.",badLogin:"Wrong ID or password.",
   empty:"The question bank is empty.",
   modeL:"Mode",exMode:"Exercise Mode",exDesc:"No time limit. See the answer and explanation after every question.",
   qzMode:"Quiz Mode",qzDesc:"Timed, like the real paper. Answers and explanations are shown only at the end.",
@@ -255,7 +255,7 @@ const T = {
   byTopic:"按課題",byStrand:"按三大範疇",order:"課程次序",work:"最需加強",rightL:"答對（最近一次）",wrongL:"仍然錯",notT:"未做",
   rwn:(r,w,n,t)=>`${r} 對 · ${w} 錯 · ${n} 未做 · 共 ${t} 題`,notStarted:"未開始",last8:"最近 8 星期",week:(n,p)=>`本星期：作答 ${n} 題，答對率 ${p}%。`,
   radarL1:"現時答對率（佔已做題目）",radarL2:"已做比例（佔該範疇）",demo:"示範模式：只有示範題，進度只存在這個瀏覽器。請在 CONFIG.API_URL 填入 Apps Script 網址以連接 Google Sheet。",
-  noQ:"沒有符合的題目，請試試其他課題或年份。",loading:"載入中…",chPw:"更改密碼",oldPw:"目前密碼",newPw:"新密碼（至少 6 個字元）",newPw2:"再輸入一次新密碼",save:"儲存",cancel:"取消",pwShort:"新密碼至少要 6 個字元。",pwMismatch:"兩次輸入的新密碼不一致。",pwOldBad:"目前密碼不正確。",pwDone:"密碼已更改。",badLogin:"學生編號或密碼錯誤。",
+  noQ:"沒有符合的題目，請試試其他課題或年份。",loading:"載入中…",chPw:"更改密碼",oldPw:"目前密碼",newPw:"新密碼（至少 6 個字元）",newPw2:"再輸入一次新密碼",save:"儲存",cancel:"取消",pwShort:"新密碼至少要 6 個字元。",pwMismatch:"兩次輸入的新密碼不一致。",pwOldBad:"目前密碼不正確。",pwDone:"密碼已更改。",setPwT:"設定你自己的密碼",setPwN:"你正使用起始密碼或老師重設的密碼，請先設定自己的密碼才可繼續。",pwSame:"新密碼不可與目前密碼相同。",pwCommon:"這是共用的起始密碼，請改用另一個密碼。",resetPwNote:"對方下次登入時，須先設定自己的密碼。",badLogin:"學生編號或密碼錯誤。",
   empty:"題庫暫時沒有題目。",
   modeL:"模式",exMode:"練習模式 Exercise",exDesc:"不限時間，每題作答後即時顯示答案和解說。",
   qzMode:"測驗模式 Quiz",qzDesc:"限時作答，模擬真實試卷；全部完成後才顯示答案和解說。",
@@ -333,7 +333,7 @@ async function api(action,data={}){
   if(!CONFIG.API_URL) return demoApi(action,data);
   const r = await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify({action,token:S.token,...data})}); // no custom headers => no CORS preflight
   const j = await r.json();
-  if(j.error){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } const e=new Error(j.error); e.srv=true; throw e; }   // srv: the backend itself refused (not a network failure)
+  if(j.error){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } if(j.error==="MUSTCHANGE") needPw(); const e=new Error(j.error); e.srv=true; throw e; }   // srv: the backend itself refused (not a network failure)
   return j;
 }
 /* ============ outbox: answers are written here first and leave only after the backend has confirmed them ============ */
@@ -356,7 +356,7 @@ function obReconcile(uid,attempts){
 }
 let obBusy=false;
 async function obFlush(fresh){
-  if(obBusy||!S.user||!S.token) return;
+  if(obBusy||!S.user||!S.token||S.user.mustChange) return;
   const uid=S.user.id, same=()=>S.user&&S.user.id===uid, done=new Set();
   const run=async()=>{
     for(;;){
@@ -368,7 +368,7 @@ async function obFlush(fresh){
         if(same()&&String(x.data.mode||"").indexOf("hw:")===0) loadHw();
       }catch(e){
         if(e.srv&&e.message==="ONCE"){ obRemove(uid,x.id); toast(hT("obOnce")); if(same())loadHw(); continue; }
-        const rej=!!e.srv&&e.message!=="AUTH";
+        const rej=!!e.srv&&e.message!=="AUTH"&&e.message!=="MUSTCHANGE";
         obPatch(uid,x.id,{fail:true,rej:x.rej+(rej?1:0)});
         if(!rej||!done.has(x.id)) return;   // offline or session expired: keep everything and try again later
       }
@@ -464,9 +464,9 @@ function render(keep){
   document.documentElement.dataset.theme=S.theme;
   $("#appTitle").textContent = S.lang==="zh"?"DSE 數學選擇題練習":"DSE Math MC Practice";
   $("#langBtn").textContent=t("lang"); $("#themeBtn").textContent=S.theme==="dark"?t("day"):t("night");
-  $("#outBtn").hidden=!S.user; $("#pwBtn").hidden=!S.user; $("#pwBtn").textContent=t("chPw"); const isT=!!(S.user&&S.user.role==="teacher"); $("#roleBtn").hidden=!isT; $("#roleBtn").textContent=S.view==="teacher"?t("studentView"):t("teacherView"); $("#outBtn").textContent=t("logout");
+  $("#outBtn").hidden=!S.user; $("#pwBtn").hidden=!S.user||S.view==="setpw"; $("#pwBtn").textContent=t("chPw"); const isT=!!(S.user&&S.user.role==="teacher"); $("#roleBtn").hidden=!isT||S.view==="setpw"; $("#roleBtn").textContent=S.view==="teacher"?t("studentView"):t("teacherView"); $("#outBtn").textContent=t("logout");
   $("#who").textContent = S.user ? `${S.user.cls?S.user.cls+" ":""}${S.user.name}` : "";
-  const v={login:vLogin,home:vHome,quiz:vQuiz,done:vDone,qresult:vQResult,progress:vProgress,mb:vMB,teacher:vTeacher}[S.view]();
+  const v={login:vLogin,setpw:vSetPw,home:vHome,quiz:vQuiz,done:vDone,qresult:vQResult,progress:vProgress,mb:vMB,teacher:vTeacher}[S.view]();
   const sc=keep?[...document.querySelectorAll("#app .hwlist")].map(e=>e.scrollTop):[], tl=keep&&$("#app .scroll")?.scrollTop;
   $("#app").innerHTML=v; bind(); bindHelp(); typeset($("#app")); if(!keep)window.scrollTo(0,0); obBar();
   if(tl&&$("#app .scroll"))$("#app .scroll").scrollTop=tl;
@@ -479,6 +479,32 @@ function vLogin(){
   <label class="small mut">${t("sid")}</label><input id="sid" autocomplete="username">
   <label class="small mut">${t("pw")}</label><input id="spw" type="password" autocomplete="current-password">
   <div class="err" id="err">${esc(S.err)}</div><button class="btn" id="go" style="width:100%">${t("signin")}</button></div>`;
+}
+/* First sign-in, or after a teacher reset: the backend refuses every other action (MUSTCHANGE) until the password is changed. */
+let loginPw="";   // password just typed at sign-in; memory only, so after a reload the page asks for it again
+const saveSess=()=>store.set("sess",JSON.stringify({token:S.token,user:S.user}));
+const pwErrMsg=m=>({BADOLD:t("pwOldBad"),SHORT:t("pwShort"),SAME:t("pwSame"),COMMON:t("pwCommon")})[m]||m;
+function needPw(){
+  if(!S.user)return; S.user.mustChange=true; saveSess();
+  if(S.view!=="setpw"){ document.querySelectorAll(".ov,.bd").forEach(e=>e.remove()); S.view="setpw"; render(); }
+}
+function vSetPw(){
+  return `<form class="card login" id="setPw"><h2 style="font-size:24px">${t("setPwT")}</h2><p class="mut">${t("setPwN")}</p>
+  <input type="text" autocomplete="username" value="${esc(S.user.id)}" hidden>
+  ${loginPw?"":`<label class="small mut" for="np0">${t("oldPw")}</label><input id="np0" type="password" autocomplete="current-password">`}
+  <label class="small mut" for="np1">${t("newPw")}</label><input id="np1" type="password" autocomplete="new-password">
+  <label class="small mut" for="np2">${t("newPw2")}</label><input id="np2" type="password" autocomplete="new-password">
+  <div class="err" id="npErr" role="alert"></div><button class="btn" id="npGo" style="width:100%">${t("save")}</button></form>`;
+}
+async function submitSetPw(){
+  const a=loginPw||$("#np0").value, b=$("#np1").value, err=m=>{const e=$("#npErr"); if(e)e.textContent=m}, btn=$("#npGo");
+  if(b.length<6) return err(t("pwShort")); if(b!==$("#np2").value) return err(t("pwMismatch")); if(a===b) return err(t("pwSame"));
+  err(""); btn.disabled=true;
+  try{ const j=await api("changePassword",{oldPassword:a,newPassword:b}); if(j.token)S.token=j.token; }
+  catch(e){ btn.disabled=false; if(e.message==="BADOLD"&&loginPw&&S.view==="setpw"){ loginPw=""; render(); } return err(pwErrMsg(e.message)); }
+  loginPw=""; delete S.user.mustChange; saveSess(); toast(t("pwDone"));
+  try{ await boot(); afterLogin(); }
+  catch(e){ if(S.user&&!S.user.mustChange){ logout(); $("#err").textContent=e.message; } }   // the password is already changed: sign in again with the new one
 }
 function greet(){ const h=new Date().getHours(); return t(h<12?"morning":h<18?"afternoon":"evening"); }
 function vHome(){
@@ -831,7 +857,7 @@ function openResetPw(D){
   o.innerHTML=`<div class="card"><h2 style="margin:0 0 10px;font-size:20px">${esc(t("resetPwTitle",D.name))}</h2>
   <label class="small mut">${t("newPw")}</label><input id="rpw1" type="password" autocomplete="new-password" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);margin:6px 0 12px">
   <label class="small mut">${t("newPw2")}</label><input id="rpw2" type="password" autocomplete="new-password" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink);margin:6px 0 12px">
-  <div class="err" id="rpwErr"></div>
+  <div class="small mut">${t("resetPwNote")}</div><div class="err" id="rpwErr"></div>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="rpwSave" style="flex:1">${t("save")}</button><button class="btn" id="rpwCancel" style="flex:1;background:#8a8fa3">${t("cancel")}</button></div></div>`;
   document.body.appendChild(o);
   const close=()=>o.remove(), err=m=>{o.querySelector("#rpwErr").textContent=m};
@@ -841,7 +867,7 @@ function openResetPw(D){
     const b=o.querySelector("#rpw1").value, c=o.querySelector("#rpw2").value;
     if(b.length<6) return err(t("pwShort")); if(b!==c) return err(t("pwMismatch"));
     try{ await api("tResetPw",{sid:D.id,newPassword:b}); close(); toast(t("resetPwDone")); }
-    catch(e){ err(e.message==="SHORT"?t("pwShort"):e.message); }
+    catch(e){ err(pwErrMsg(e.message)); }
   };
   o.querySelector("#rpw1").focus();
 }
@@ -879,10 +905,12 @@ function bind(){
   const on=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener("click",ev=>{ev.preventDefault();fn(e)}));
   if(S.view==="login"){
     const go=async()=>{ try{ const j=await api("login",{id:$("#sid").value.trim(),password:$("#spw").value}); S.token=j.token; S.user=j.student;
-        store.set("sess",JSON.stringify({token:j.token,user:j.student})); await boot(); S.err=""; afterLogin(); }
-      catch(e){ S.err = e.message==="AUTH"||e.message==="BAD"||/password|ID/i.test(e.message)?t("badLogin"):e.message; $("#err").textContent=S.err; } };
+        saveSess(); loginPw=$("#spw").value; if(S.user.mustChange){ S.err=""; return needPw(); }
+        await boot(); loginPw=""; S.err=""; afterLogin(); }
+      catch(e){ if(e.message==="MUSTCHANGE")return; loginPw=""; S.err = e.message==="AUTH"||e.message==="BAD"||/password|ID/i.test(e.message)?t("badLogin"):e.message; $("#err").textContent=S.err; } };
     $("#go").onclick=go; $("#spw").onkeydown=e=>{if(e.key==="Enter")go()};
   }
+  if(S.view==="setpw") $("#setPw").onsubmit=e=>{ e.preventDefault(); submitSetPw(); };
   if(S.view==="home"){
     on("[data-hw]",e=>startHw(e.dataset.hw));
     on("[data-hwrv]",e=>reviewHw(e.dataset.hwrv)); on("#hwRetry",()=>loadHw());
@@ -945,7 +973,7 @@ function choose(L){
   S.att.push({qid:q.id,chosen:L,correct:ok,ts:Date.now()}); buildAttempts(); Z.srs=srsMsg(prev,S.A[q.id],ok);
   render();
 }
-function logout(){ S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
+function logout(){ loginPw=""; S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
 $("#langBtn").onclick=()=>{S.lang=S.lang==="zh"?"en":"zh";store.set("lang",S.lang);S.expLang=null;render()};
 $("#themeBtn").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";store.set("theme",S.theme);render()};
 $("#outBtn").onclick=()=>{ if(S.user&&obLoad(S.user.id).length&&!window.confirm(hT("obOut")))return; logout(); };
@@ -1289,7 +1317,7 @@ function openPw(){
     const a=o.querySelector("#pw0").value,b=o.querySelector("#pw1").value,c=o.querySelector("#pw2").value;
     if(b.length<6) return err(t("pwShort")); if(b!==c) return err(t("pwMismatch"));
     try{ await api("changePassword",{oldPassword:a,newPassword:b}); close(); alert(t("pwDone")); }
-    catch(e){ err(e.message==="BADOLD"?t("pwOldBad"):e.message==="SHORT"?t("pwShort"):e.message); }
+    catch(e){ err(pwErrMsg(e.message)); }
   };
   o.querySelector("#pw0").focus();
 }
@@ -1301,7 +1329,7 @@ document.addEventListener("keydown",e=>{ if(S.view!=="quiz"||e.target.tagName===
     else if(e.key==="ArrowRight"&&Z.i<Z.list.length-1){Z.i++;saveQuizDraft();render()} else if(e.key==="ArrowLeft"&&Z.i>0){Z.i--;saveQuizDraft();render()}
     return; }
   if(k.length===1&&"ABCD".includes(k))choose(k); else if((e.key==="Enter"||e.key==="ArrowRight")&&Z.pick!=null)$("#next")?.click(); });
-(async()=>{ try{ const s=JSON.parse(store.get("sess")||"null"); if(s&&s.token&&CONFIG.API_URL){S.token=s.token;S.user=s.user;await boot();if(S.user&&S.user.role==="teacher"){S.view="teacher";setTimeout(loadTeacher,0)} else if(!tryResumeQuiz()){S.view="home"}} }catch(e){S.view="login"} render(); })();
+(async()=>{ try{ const s=JSON.parse(store.get("sess")||"null"); if(s&&s.token&&CONFIG.API_URL){S.token=s.token;S.user=s.user; if(S.user.mustChange) return needPw(); await boot();if(S.user&&S.user.role==="teacher"){S.view="teacher";setTimeout(loadTeacher,0)} else if(!tryResumeQuiz()){S.view="home"}} }catch(e){ if(e.message==="MUSTCHANGE")return; S.view="login"} render(); })();
 </script>
 </body>
 </html>
