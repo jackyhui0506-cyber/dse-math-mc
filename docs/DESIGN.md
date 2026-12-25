@@ -2,7 +2,7 @@
 
 最後更新：2026-12-25。本文包括系統架構和介面設計（**假設**：Jacky 未指定範圍，因此兩者都寫）。
 
-前端內容已對照 `index.html`。後台程式不在本儲存庫，標示「†」的內容來自維護筆記，尚未對照原始碼。
+前端內容已對照 `index.html`，後台內容已對照私人儲存庫內的 `Code.gs`。
 
 ## 1. 系統架構
 
@@ -22,7 +22,7 @@ Google Sheet（帳戶、題庫、作答、功課）
 | 前端 | 單一 HTML 檔，原生 JavaScript，沒有建置步驟 | 本儲存庫 `index.html` |
 | 題目圖片 | PNG | 本儲存庫 `images/` |
 | 數學符號 | KaTeX 0.16.9，由 cdnjs 載入 | 外部 CDN |
-| 後台 | Google Apps Script | 私人儲存庫（準備中） |
+| 後台 | Google Apps Script | 私人儲存庫 `Code.gs` |
 | 資料 | Google Sheet | 只有管理員可開啟 |
 
 ### 為何這樣設計
@@ -58,7 +58,7 @@ Google Sheet（帳戶、題庫、作答、功課）
 
 ## 4. 資料
 
-Google Sheet 分頁†：
+Google Sheet 分頁：
 
 | 分頁 | 內容 |
 |---|---|
@@ -88,7 +88,7 @@ Google Sheet 分頁†：
 - 答對一次：畢業並離開錯題簿。
 - 再次答錯：重新加入。
 
-規則同時存在於前端（`SRS_DAYS`、`GRAD`、`buildAttempts`）和後台†，兩邊必須一致。
+規則同時存在於前端（`SRS_DAYS`、`GRAD`、`buildAttempts`）和後台（`SRS_DAYS`、`GRAD`、`srsState_`），兩邊必須一致。
 
 ### 功課
 
@@ -145,5 +145,5 @@ Google Sheet 分頁†：
 
 - 功課逾期規則
 - 畢業學生資料刪除
-- 公開試答對率的資料來源和匯入方法（前端欄位為 `pct`）
+- 公開試答對率的資料來源和匯入方法（Questions 分頁的 `DSE_pct_correct` 欄，前端欄位為 `pct`）
 - 解說影片的欄位、存放位置和載入方式
