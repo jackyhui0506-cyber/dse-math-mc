@@ -193,7 +193,7 @@ const imgLazy = q => !!(S.imgv && q.image && !q.pub && !/^(https?:|data:|\/)/.te
 const imgFailed = id => S.imgBad.has(id)||S.imgFail.has(id);
 /* One figure is missing from the question bank, so the backend cannot send it: use the public folder. Not for a locked question, which has no text yet. */
 const figFix = q => { if(q.id==="DSE2019-Q40"&&q.q&&!q.image){ q.image="DSE2019-Q40.png"; q.pub=true; } return q; };
-const imgWait = id => `<div class="qimg qwait" data-qi="${esc(id)}">${imgFailed(id)?`${t(S.imgOff?"imgAuth":"imgErr")} <button class="btn soft" data-qir="${esc(id)}">${t(S.imgOff?"imgLogin":"imgRetry")}</button>`:t("loading")}</div>`;
+const imgWait = id => `<div class="qimg qwait" data-qi="${esc(id)}">${imgFailed(id)?`${t(!S.imgOff?"imgErr":S.view==="quiz"&&S.quiz.mode==="quiz"&&S.user&&S.user.role!=="teacher"?"imgKept":"imgAuth")} <button class="btn soft" data-qir="${esc(id)}">${t(S.imgOff?"imgLogin":"imgRetry")}</button>`:t("loading")}</div>`;
 function qImg(q){ if(!q.image) return ""; if(!imgLazy(q)) return imgTag(imgSrc(q.image)); if(S.img[q.id]) return imgTag(S.img[q.id]); imgWant([q],S.imgTop); return imgWait(q.id); }
 function imgWant(list,to=S.imgQ){   // S.imgTop: pictures on screen, in page order, loaded before S.imgQ: pictures fetched ahead
   list.forEach(q=>{ if(q&&imgLazy(q)&&!S.img[q.id]&&!imgFailed(q.id)&&!S.imgNow.includes(q.id)&&!to.includes(q.id)) to.push(q.id); });
@@ -268,7 +268,7 @@ const T = {
   cName:"Name",cClass:"Class",cAns:"Answers",cAcc:"Accuracy",cTried:"Tried",cOpen:"Open mistakes",cLast:"Last active",never:"never",today:"today",yesterday:"yesterday",
   daysAgo:n=>`${n} days ago`,inactive:n=>`${n}+ days inactive`,lowAcc:"low accuracy",hardNote:"Questions with at least 3 answers, lowest accuracy first.",
   cQ:"Question",cWrong:"Most common wrong answer",detailBack:"← All students",recent:"Recent answers",openMist:"Open mistakes",
-  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",imgErr:"The picture could not be loaded.",imgRetry:"Try again",imgAuth:"Your sign-in has ended, so pictures cannot load. Your answers are kept on this device. Sign in again and open this paper to continue.",imgLogin:"Sign in again",retry:"Reload",
+  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",imgErr:"The picture could not be loaded.",imgRetry:"Try again",imgAuth:"Your sign-in has ended, so pictures cannot load. Please sign in again.",imgKept:"Your sign-in has ended, so pictures cannot load. Your answers are kept on this device. Sign in again and open this paper to continue.",imgLogin:"Sign in again",retry:"Reload",
   sessExp:"Session expired. Please sign in again.",secL:"Section",secAll:"All",secA:"Section A (Q1–30)",secB:"Section B (Q31–45)",
   ordL:"Question order",ordRnd:"Random",ordPaper:"Paper order (Q1→Q45)",flagQ:"🚩 Flag",unflagQ:"🚩 Flagged",
   quizResumed:"Resumed your unfinished quiz.",resetPw:"Reset password",resetPwTitle:n=>`Reset password for ${n}`,resetPwDone:"Password has been reset."},
@@ -316,7 +316,7 @@ const T = {
   cName:"姓名",cClass:"班別",cAns:"作答",cAcc:"答對率",cTried:"已做",cOpen:"待改正",cLast:"最後練習",never:"從未",today:"今日",yesterday:"昨日",
   daysAgo:n=>`${n} 日前`,inactive:n=>`${n} 日以上沒練習`,lowAcc:"答對率偏低",hardNote:"至少 3 次作答的題目，答對率由低至高。",
   cQ:"題目",cWrong:"最常見錯誤選項",detailBack:"← 全部學生",recent:"最近作答",openMist:"待改正錯題",
-  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",imgErr:"圖片未能載入。",imgRetry:"再試",imgAuth:"登入已失效，所以未能載入圖片。你的答案已保留在這部裝置，重新登入後可打開這份練習繼續。",imgLogin:"重新登入",retry:"重新載入",
+  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",imgErr:"圖片未能載入。",imgRetry:"再試",imgAuth:"登入已失效，所以未能載入圖片，請重新登入。",imgKept:"登入已失效，所以未能載入圖片。你的答案已保留在這部裝置，重新登入後可打開這份練習繼續。",imgLogin:"重新登入",retry:"重新載入",
   sessExp:"登入已逾時，請重新登入。",secL:"試卷部分",secAll:"全部",secA:"甲部 (Q1–30)",secB:"乙部 (Q31–45)",
   ordL:"題目次序",ordRnd:"隨機",ordPaper:"按原卷題號 (Q1→Q45)",flagQ:"🚩 標記",unflagQ:"🚩 已標記",
   quizResumed:"已還原上次未完成的測驗進度。",resetPw:"重設密碼",resetPwTitle:n=>`重設 ${n} 的密碼`,resetPwDone:"已重設學生密碼。"}
