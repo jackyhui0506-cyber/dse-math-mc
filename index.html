@@ -329,7 +329,7 @@ const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", v
   Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), imgv:false, img:{}, imgTop:[], imgQ:[], imgNow:[], imgBad:new Set(), imgFail:new Set(), imgOff:false, imgRun:0, sort:"order", expLang:null, err:"" };
 const HWT={
  zh:{hwCont:"繼續",hwCont2:tm=>tm?`進行中，限時至 ${tm}`:"進行中",hwQuit:"離開這份練習？已作答的答案會保留在這部裝置，可以稍後繼續。",hwQuitT:"離開這份練習？已作答的答案會保留在這部裝置，但計時不會停止；時間到後再打開會自動交卷。",
-  hwPend:"待定",hwPendN:n=>`另有 ${n} 題待定`,hwBegan:n=>`「${n}」已經開始，可以在主頁按「繼續」。`,hwElse:tm=>`這份練習在 ${tm} 已經開始，但這部裝置沒有你的答案。\n\n如果之前用另一部裝置作答，請按「取消」，返回那部裝置繼續，否則兩邊的答案不會合併。\n\n按「確定」會在這部裝置由空白開始作答，計時不會重新開始。`,hwColdEnd:"時限已完。這部裝置沒有答案，所以沒有交白卷。請用原來那部裝置打開這份練習交卷。",
+  hwAgain:"有一份練習未能交卷，答案已保留。請在主頁打開該練習，再按一次交卷。",hwPend:"待定",hwPendN:n=>`另有 ${n} 題待定`,hwBegan:n=>`「${n}」已經開始，可以在主頁按「繼續」。`,hwElse:tm=>`這份練習在 ${tm} 已經開始，但這部裝置沒有你的答案。\n\n如果之前用另一部裝置作答，請按「取消」，返回那部裝置繼續，否則兩邊的答案不會合併。\n\n按「確定」會在這部裝置由空白開始作答，計時不會重新開始。`,hwColdEnd:"時限已完。這部裝置沒有答案，所以沒有交白卷。請用原來那部裝置打開這份練習交卷。",
   hwNeedNet:"要連線才可以開始或繼續這份練習，請檢查網絡後再試。",hwErrLate:"已過截止時間，這份練習不可再開始。",hwErrOpen:"這份練習尚未開放。",hwErrGone:"這份練習已被移除，或不是派發給你的。",hwErrOnce:"這份練習只可做一次，你已經提交或開始過。",hwClosed:"已截止，不可再開始",hwRedoNote:"重做只當練習，成績以第一次提交為準",hwWaitUp:"上次的答案仍未上載，上載後才可以再做。",hwSent:"已交，等待上載",hwSentT:"已交卷",hwSentN:"答案已儲存在這部裝置，正在上載。上載後會在這裡顯示分數和解釋。請勿清除瀏覽器資料。",hwLateN:"這次提交會標示為遲交。",hwFirstN:"成績以第一次提交為準，這次只當練習。",hwTimeGone:"這份練習的時限已完，而這部裝置沒有你的答案。\n\n如果答案在另一部裝置，請按「取消」，再用那部裝置打開這份練習交卷。\n\n按「確定」會交白卷。",hwHeld:n=>`有 ${n} 題在未交的練習中，暫時不會在自由練習和錯題本出現，交卷後恢復。`,hwHidden:"這題仍在另一份未交的練習中，交卷後才會顯示答案和解釋。",hwLateOk:"截止後仍可開始（會標示遲交）",hwLateTag:"截止後可遲做",hwLoadErr:"未能載入老師派發的練習，請檢查網絡。",retry:"再試",obMsg:n=>`有 ${n} 次作答未能上載，已保留在這部裝置，會自動重試。請勿清除瀏覽器資料。`,obDrop:"放棄",obDropQ:"確定放棄未上載的作答？放棄後不能復原，老師亦不會見到。",obOnce:"這份練習之前已經提交過，今次作答沒有計算。",obOut:"仍有作答未上載。登出後會保留在這部裝置，下次在這裡登入時會再上載。確定登出？",hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
   remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdLine:"直線",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。寫完一劃停住不放約 0.7 秒，會自動變直線。",bdAnsL:"作答",
   newHw:"＋ 新增練習",hwName:"練習名稱",hwClasses:"派發班別",hwTopics:"課題（不揀 = 全部）",hwYears:"年份（不揀 = 全部）",hwCount:"題目數目",hwLimit:"限時（分鐘，留空 = 不限時）",hwStart:"開放時間",hwDue:"截止時間",
@@ -344,7 +344,7 @@ const HWT={
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
  en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
-  hwPend:"Pending",hwPendN:n=>`${n} more pending`,hwBegan:n=>`"${n}" has started. Press Continue on the home page.`,hwElse:tm=>`This assignment was started at ${tm}, but this device does not have your answers.\n\nIf you were answering on another device, press Cancel and go back to it. Answers on two devices are not combined.\n\nPress OK to answer here from a blank paper. The clock does not start again.`,hwColdEnd:"Time is up. This device has no answers, so no blank paper was submitted. Open the assignment on your first device to submit it.",
+  hwAgain:"One assignment could not be submitted. Your answers are kept: open it on the home page and submit it again.",hwPend:"Pending",hwPendN:n=>`${n} more pending`,hwBegan:n=>`"${n}" has started. Press Continue on the home page.`,hwElse:tm=>`This assignment was started at ${tm}, but this device does not have your answers.\n\nIf you were answering on another device, press Cancel and go back to it. Answers on two devices are not combined.\n\nPress OK to answer here from a blank paper. The clock does not start again.`,hwColdEnd:"Time is up. This device has no answers, so no blank paper was submitted. Open the assignment on your first device to submit it.",
   hwNeedNet:"You need to be online to start or continue this assignment. Please check your connection and try again.",hwErrLate:"The due time has passed, so this assignment can no longer be started.",hwErrOpen:"This assignment is not open yet.",hwErrGone:"This assignment was removed or was not given to you.",hwErrOnce:"This assignment allows one attempt, and you have already started or submitted it.",hwClosed:"Closed, can no longer be started",hwRedoNote:"A redo is practice only; your first submission counts",hwWaitUp:"Your last answers are not uploaded yet. You can do it again after they are.",hwSent:"Submitted, waiting to upload",hwSentT:"Submitted",hwSentN:"Your answers are saved on this device and are being uploaded. Your score and the explanations will appear here afterwards. Please do not clear browser data.",hwLateN:"This submission will be marked late.",hwFirstN:"Your first submission counts. This one is practice only.",hwTimeGone:"The time for this assignment is over, and this device does not have your answers.\n\nIf they are on another device, press Cancel and open the assignment there to submit them.\n\nPress OK to submit a blank paper.",hwHeld:n=>`${n} question${n==1?" is":"s are"} in assignments you have not submitted. They are left out of free practice and the Mistake Book until you submit.`,hwHidden:"This question is also in another assignment you have not submitted. Its answer and explanation will show after you submit that one.",hwLateOk:"Can still be started after the due time (marked late)",hwLateTag:"late start allowed",hwLoadErr:"Could not load your teacher's assignments. Please check your connection.",retry:"Retry",obMsg:n=>`${n} submission${n==1?"":"s"} could not be uploaded. Saved on this device and will retry automatically. Please do not clear browser data.`,obDrop:"Discard",obDropQ:"Discard the answers that were not uploaded? This cannot be undone and your teacher will not see them.",obOnce:"This assignment was already submitted before, so this attempt was not counted.",obOut:"Some answers are not uploaded yet. They stay on this device and will upload next time you log in here. Log out?",hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",reviewHw:"Review",hwReviewTitle:"Assignment review",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
   remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdLine:"Line",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down. Hold still for 0.7s at the end of a stroke to snap it into a straight line.",bdAnsL:"Ans",
   newHw:"+ New assignment",hwName:"Title",hwClasses:"Classes",hwTopics:"Topics (none = all)",hwYears:"Years (none = all)",hwCount:"Number of questions",hwLimit:"Time limit (minutes, blank = none)",hwStart:"Opens at",hwDue:"Due at",
@@ -394,7 +394,7 @@ const obAnswers=x=>x.data.items||[x.data];
 const obHw=x=>x.action==="hwSubmit"?x.data.id:String(x.data.mode||"").indexOf("hw:")===0?x.data.mode.slice(3):"";   // assignment this submission belongs to
 function obSend(action,data){   // call BEFORE adding the answers to S.att
   const uid=S.user.id, x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ts:Date.now(),action,data,base:{},tried:0,rej:0,fail:false};
-  obAnswers(x).forEach(a=>{x.base[a.qid]=S.att.filter(b=>b.qid===a.qid).length});
+  obAnswers(x).forEach(a=>{x.base[a.qid]=S.att.filter(b=>b.qid===a.qid).length+((S.hid||{})[a.qid]||0)});
   obSave(uid,[...obLoad(uid),x]); obFlush();
 }
 /* A request may have reached the Sheet although its reply was lost: if the answers are already there, do not send them again.
@@ -419,6 +419,9 @@ async function obFlush(fresh){
         if(same()&&obHw(x)) loadHw();
       }catch(e){
         if(e.srv&&e.message==="ONCE"){ obRemove(uid,x.id); toast(hT("obOnce")); if(same())loadHw(); continue; }
+        if(e.srv&&e.message==="HWOLD"){   // done on a page from before hwStart: the answers become a draft that can be handed in the new way
+          const id=obHw(x), it=x.data.items; if(!getDraft(id)) store.set(draftKey(id),JSON.stringify({hw:id,qids:it.map(i=>i.qid),i:0,ans:it.map(i=>i.chosen||null)}));
+          obRemove(uid,x.id); if(same()){ toast(hT("hwAgain")); loadHw(); } continue; }
         const rej=!!e.srv&&e.message!=="AUTH"&&e.message!=="MUSTCHANGE";
         obPatch(uid,x.id,{fail:true,rej:x.rej+(rej?1:0)});
         if(!rej||!done.has(x.id)) return;   // offline or session expired: keep everything and try again later
@@ -453,7 +456,7 @@ function demoApi(action,d){
   const hsk="demo_hw_ses", hs=()=>{try{return JSON.parse(store.get(hsk)||"[]")}catch(e){return[]}}, now=Date.now(), refuse=m=>{const e=new Error(m); e.srv=true; return Promise.reject(e)};
   const held=()=>{ const H=hal(), o=new Map(); if(S.user&&S.user.role==="teacher")return o;   // question -> when its assignment opened
     hl().forEach(a=>{ const x=hs().find(x=>x.id===a.id&&!x.sub), keep=a.due?a.due+30*864e5:Infinity; if(!H[a.id]&&a.start<=now&&(now<=(a.lateStart===false?a.due||Infinity:keep)||x&&now<=Math.max(x.end?x.end+12e4:0,keep)))a.qids.forEach(q=>o.set(q,Math.min(o.has(q)?o.get(q):Infinity,a.start))); }); return o; };
-  if(action==="hwList"){ const H=hal(), o=held(); return {now,locked:[...o.keys()],assignments:hl().filter(a=>a.start<=now).map(a=>{const st=H[a.id]||{n:0,score:0,ts:0,ans:{}}, x=hs().find(x=>x.id===a.id&&!x.sub); const hold=a.qids.filter(q=>st.n&&o.has(q)), hit=hold.filter(q=>st.ans[q]===SAMPLE.find(x=>x.id===q)?.answer).length; return {...a,status:{...st,score:st.score-hit,held:hold.length},run:x?{n:x.n,start:x.start,end:x.end}:null}})}; }
+  if(action==="hwList"){ const H=hal(), o=held(); return {now,locked:[...o.keys()],assignments:hl().filter(a=>a.start<=now).map(a=>{const st=H[a.id]||{n:0,score:0,ts:0,ans:{}}, x=hs().find(x=>x.id===a.id&&!x.sub); const hold=a.qids.filter(q=>st.n&&o.has(q)&&st.ts>=o.get(q)), right=a.qids.filter(q=>st.n&&!hold.includes(q)&&st.ans[q]===SAMPLE.find(x=>x.id===q)?.answer); return {...a,status:{...st,score:right.length,held:hold,right},run:x?{n:x.n,start:x.start,end:x.end}:null}})}; }
   if(action==="hwStart"){ const a=hl().find(x=>x.id===d.id), L=hs(), mine=L.filter(x=>x.id===d.id); if(!a)return refuse("HWNONE"); if(a.start>now)return refuse("HWNOTOPEN");
     let x=mine.find(x=>!x.sub); if(!x){ if(a.once&&mine.length)return refuse("ONCE"); if(now>a.due&&a.lateStart===false)return refuse("HWLATE"); x={id:a.id,n:mine.length+1,start:now,end:a.limit?now+a.limit*60000:0,qids:a.qids}; L.push(x); store.set(hsk,JSON.stringify(L)); }
     return {n:x.n,start:x.start,end:x.end,now,questions:x.qids.map(i=>SAMPLE.find(q=>q.id===i)).filter(Boolean).map(q=>coverQ(q,true))}; }
@@ -490,7 +493,9 @@ async function boot(){
   if(S.user&&S.user.mustChange){ delete S.user.mustChange; saveSess(); }   // the backend accepts this session, so the saved flag is out of date
   S.hwv = j.hwv||0;   // 2: the backend starts, times and marks assignments; 0: an older backend, everything happens on this page
   S.Q = (j.questions||[]).filter(q=>q.active!==false && q.lu>=1 && q.lu<=MAXT);   // out-of-curriculum questions never shown
-  const all = j.attempts||[]; S.att = all.filter(a=>a.correct!==null); S.rm={};   // null: on a locked question, not told yet (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
+  const all = j.attempts||[]; S.att = all.filter(a=>a.correct!==null);   // null: on a locked question, not told yet
+  S.hid={}; all.forEach(a=>{ if(a.correct===null)S.hid[a.qid]=(S.hid[a.qid]||0)+1; });
+  S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
   const uid=S.user.id; obReconcile(uid,all);
   obLoad(uid).filter(x=>x.action!=="hwSubmit").forEach(x=>obAnswers(x).forEach(a=>{const q=S.Q.find(q=>q.id===a.qid); if(q&&!q.locked)S.att.push({qid:a.qid,chosen:a.chosen,correct:a.chosen===q.answer,ts:x.ts})}));   // not uploaded yet, still counts here
   buildAttempts(); S.hw=[];
@@ -646,7 +651,7 @@ function tryResumeQuiz(){
   if(hw&&S.hwv>=2){
     const d=getDraft(hw), a=S.hw.find(x=>x.id===hw), run=a&&!a.wait&&a.run;
     if(d&&run&&d.n===run.n){ startHw(hw); return false; }   // the backend has the clock and the questions: opens from the home page when they arrive
-    if(!S.hwErr){ if(d&&d.n)clearQuizDraft(hw); else setHwActive(""); }   // handed in elsewhere or removed. Never starts a new attempt by itself
+    if(!S.hwErr){ if(d&&d.n&&a)clearQuizDraft(hw); else setHwActive(""); }   // handed in elsewhere. Not in the list: the teacher may put it back, so the answers stay. Never starts a new attempt by itself
     return resumeDraft(null);
   }
   return !!(hw&&resumeDraft(hw)) || resumeDraft(null);
@@ -1087,7 +1092,7 @@ function hwCard(){
   const rows=[...S.hw].sort((a,b)=>(a.due||9e15)-(b.due||9e15)).map(a=>{
     const nq=a.qids.filter(id=>S.Q.some(q=>q.id===id)).length, st=a.status||{n:0,score:0}, done=st.n>0, late=a.due&&now>a.due, run=a.run, shut=late&&a.lateStart===false&&!run, locked=(a.once&&done&&!run)||shut||a.wait;
     const dr=S.hwv>=2?(run&&!a.wait?{untimed:!run.end,deadline:run.end-(S.off||0)}:null):locked?null:getDraft(a.id);
-    const chip=a.wait?`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("hwSent")}</span>`:done?`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">${hT("done",st.score,a.qids.length)}${st.held?" · "+hT("hwPendN",st.held):""}</span>`
+    const chip=a.wait?`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("hwSent")}</span>`:done?`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">${hT("done",st.score,a.qids.length)}${(st.held||[]).length?" · "+hT("hwPendN",st.held.length):""}</span>`
       :late?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${hT("overdue")}</span>`:`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("todo")}</span>`;
     const revBtn=done?`<button class="btn soft" data-hwrv="${esc(a.id)}" style="padding:6px 14px;font-size:13px">${hT("reviewHw")}</button>`:"";
     const goBtn=locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${dr?hT("hwCont"):done?hT("redoHw"):hT("startHw")}</button>`;
@@ -1102,7 +1107,7 @@ async function openHw(id){
   if(obLoad(uid).some(x=>x.action==="hwSubmit"&&x.data.id===id)){ toast(hT("hwWaitUp")); obFlush(); return; }
   hwBusy=true; let r;
   try{ r=await api("hwStart",{id}); }
-  catch(e){ if(S.token===tk){ const m={HWLATE:"hwErrLate",HWNOTOPEN:"hwErrOpen",HWNONE:"hwErrGone",ONCE:"hwErrOnce"}[e.message]; if(e.message==="HWNONE"||e.message==="ONCE")clearQuizDraft(id); else if(m)setHwActive(""); if(m||!e.srv)toast(hT(m||"hwNeedNet")); else if(e.message!=="AUTH"&&e.message!=="MUSTCHANGE")toast(e.message); if(m)loadHw(); } return; }
+  catch(e){ if(S.token===tk){ const m={HWLATE:"hwErrLate",HWNOTOPEN:"hwErrOpen",HWNONE:"hwErrGone",ONCE:"hwErrOnce"}[e.message]; if(e.message==="ONCE")clearQuizDraft(id); else if(m)setHwActive(""); if(m||!e.srv)toast(hT(m||"hwNeedNet")); else if(e.message!=="AUTH"&&e.message!=="MUSTCHANGE")toast(e.message); if(m)loadHw(); } return; }
   finally{ hwBusy=false; }
   if(S.token!==tk)return;
   const off=r.now-Date.now(), a=S.hw.find(x=>x.id===id); S.off=off; if(a)a.run={n:r.n,start:r.start,end:r.end};
@@ -1122,7 +1127,7 @@ async function openHw(id){
 function hwDone(x,r){
   const items=r.items||[], qs=r.questions||[], Z=S.quiz;
   qs.forEach(q=>{ const i=S.Q.findIndex(o=>o.id===q.id); if(i>=0&&!q.locked)S.Q[i]=q; });
-  items.forEach(i=>{ if(i.correct!==null&&!S.att.some(a=>a.qid===i.qid&&Math.abs(a.ts-r.ts)<500)) S.att.push({qid:i.qid,chosen:i.chosen,correct:i.correct,ts:r.ts}); }); buildAttempts();   // may be in the list already if only the reply was lost
+  S.hid=S.hid||{}; items.forEach(i=>{ if(i.correct===null)S.hid[i.qid]=(S.hid[i.qid]||0)+1; else if(!S.att.some(a=>a.qid===i.qid&&Math.abs(a.ts-r.ts)<500)) S.att.push({qid:i.qid,chosen:i.chosen,correct:i.correct,ts:r.ts}); }); buildAttempts();   // may be in the list already if only the reply was lost
   if(Z&&Z.wait&&Z.hw===x.data.id&&Z.n===x.data.n){ Z.list=qs; Z.ans=items.map(i=>i.chosen||null); Z.res=items.map(i=>i.correct); Z.late=r.late; Z.wait=false; if(S.view==="qresult")render(); }
 }
 function startHw(id){
@@ -1142,7 +1147,7 @@ async function reviewHw(id){
   }
   const l=a.qids.map(i=>S.Q.find(q=>q.id===i)).filter(Boolean); if(!l.length){toast(hT("noQ"));return}
   const am=a.status.ans||{};
-  const ans=l.map(q=>am[q.id]||""), res=l.map((q,i)=>q.locked?null:ans[i]===q.answer);
+  const ans=l.map(q=>am[q.id]||""), res=l.map((q,i)=>!q.locked?ans[i]===q.answer:(a.status.held||[]).includes(q.id)?null:(a.status.right||[]).includes(q.id));
   S.quiz={mode:"quiz",hw:a.id,title:a.title,list:l,i:0,ans,res,used:0,total:0,untimed:true,submitted:true,reviewOnly:true};
   S.expLang=null; S.view="qresult"; render();
 }
