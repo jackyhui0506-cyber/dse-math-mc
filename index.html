@@ -394,7 +394,7 @@ const obAnswers=x=>x.data.items||[x.data];
 const obHw=x=>x.action==="hwSubmit"?x.data.id:String(x.data.mode||"").indexOf("hw:")===0?x.data.mode.slice(3):"";   // assignment this submission belongs to
 function obSend(action,data){   // call BEFORE adding the answers to S.att
   const uid=S.user.id, x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ts:Date.now(),action,data,base:{},tried:0,rej:0,fail:false};
-  obAnswers(x).forEach(a=>{x.base[a.qid]=S.att.filter(b=>b.qid===a.qid).length+((S.hid||{})[a.qid]||0)});
+  obAnswers(x).forEach(a=>{x.base[a.qid]=S.att.filter(b=>b.qid===a.qid).length+(S.hid||[]).filter(b=>b.qid===a.qid).length});
   obSave(uid,[...obLoad(uid),x]); obFlush();
 }
 /* A request may have reached the Sheet although its reply was lost: if the answers are already there, do not send them again.
@@ -403,6 +403,16 @@ function obReconcile(uid,attempts){
   const by={}; [...attempts].sort((a,b)=>a.ts-b.ts).forEach(a=>(by[a.qid]=by[a.qid]||[]).push(String(a.chosen||"")));
   const l=obLoad(uid), keep=l.filter(x=>x.action==="hwSubmit"||!(x.tried&&obAnswers(x).every(a=>(by[a.qid]||[]).slice(x.base[a.qid]||0).includes(String(a.chosen||"")))));
   if(keep.length!==l.length) obSave(uid,keep);
+}
+/* An assignment done on a page from before hwStart cannot be handed in that way any more: its answers become a draft that can be handed in the new way.
+   Returns false to leave it in the outbox: the assignment is closed or not in the list (the teacher may still open it), or it is on screen right now. */
+function obToDraft(x){
+  const id=obHw(x), a=S.hw.find(h=>h.id===id), it=x.data.items, d=getDraft(id), Z=S.quiz;
+  if(!a||(a.due&&Date.now()+(S.off||0)>a.due&&a.lateStart===false&&!a.run)||(S.view==="quiz"&&Z&&Z.hw===id&&!Z.submitted)) return false;
+  if(d&&d.old) return true;   // a second hand-in of the same assignment was practice only
+  const had=q=>(it.find(i=>i.qid===q)||{}).chosen||null;
+  store.set(draftKey(id),JSON.stringify(d&&d.n?{...d,old:true,ans:d.qids.map((q,i)=>(d.ans||[])[i]||had(q))}:{hw:id,old:true,qids:it.map(i=>i.qid),i:0,ans:it.map(i=>i.chosen||null)}));
+  return true;
 }
 let obBusy=false;
 async function obFlush(fresh){
@@ -419,9 +429,7 @@ async function obFlush(fresh){
         if(same()&&obHw(x)) loadHw();
       }catch(e){
         if(e.srv&&e.message==="ONCE"){ obRemove(uid,x.id); toast(hT("obOnce")); if(same())loadHw(); continue; }
-        if(e.srv&&e.message==="HWOLD"){   // done on a page from before hwStart: the answers become a draft that can be handed in the new way
-          const id=obHw(x), it=x.data.items; if(!getDraft(id)) store.set(draftKey(id),JSON.stringify({hw:id,qids:it.map(i=>i.qid),i:0,ans:it.map(i=>i.chosen||null)}));
-          obRemove(uid,x.id); if(same()){ toast(hT("hwAgain")); loadHw(); } continue; }
+        if(e.srv&&e.message==="HWOLD"&&same()&&obToDraft(x)){ obRemove(uid,x.id); toast(hT("hwAgain")); loadHw(); continue; }
         const rej=!!e.srv&&e.message!=="AUTH"&&e.message!=="MUSTCHANGE";
         obPatch(uid,x.id,{fail:true,rej:x.rej+(rej?1:0)});
         if(!rej||!done.has(x.id)) return;   // offline or session expired: keep everything and try again later
@@ -494,10 +502,10 @@ async function boot(){
   S.hwv = j.hwv||0;   // 2: the backend starts, times and marks assignments; 0: an older backend, everything happens on this page
   S.Q = (j.questions||[]).filter(q=>q.active!==false && q.lu>=1 && q.lu<=MAXT);   // out-of-curriculum questions never shown
   const all = j.attempts||[]; S.att = all.filter(a=>a.correct!==null);   // null: on a locked question, not told yet
-  S.hid={}; all.forEach(a=>{ if(a.correct===null)S.hid[a.qid]=(S.hid[a.qid]||0)+1; });
+  S.hid=all.filter(a=>a.correct===null);
   S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
   const uid=S.user.id; obReconcile(uid,all);
-  obLoad(uid).filter(x=>x.action!=="hwSubmit").forEach(x=>obAnswers(x).forEach(a=>{const q=S.Q.find(q=>q.id===a.qid); if(q&&!q.locked)S.att.push({qid:a.qid,chosen:a.chosen,correct:a.chosen===q.answer,ts:x.ts})}));   // not uploaded yet, still counts here
+  obLoad(uid).filter(x=>x.action!=="hwSubmit").forEach(x=>obAnswers(x).forEach(a=>{const q=S.Q.find(q=>q.id===a.qid); if(q)(q.locked?S.hid:S.att).push({qid:a.qid,chosen:a.chosen,correct:a.chosen===q.answer,ts:x.ts})}));   // not uploaded yet, still counts here
   buildAttempts(); S.hw=[];
   await loadHw(); if(S.user&&S.user.mustChange) throw new Error("MUSTCHANGE");   // reset between the two requests; loadHw hides errors
   obFlush(true);
@@ -511,7 +519,7 @@ async function loadHw(){ if(S.user&&S.user.role==="teacher"){S.hw=[];return}
 function hwPending(){   // handed in on this device but not uploaded yet = done
   if(!S.user)return;
   obLoad(S.user.id).forEach(x=>{ const id=obHw(x), a=id&&S.hw.find(h=>h.id===id); if(!a)return;
-    if(x.action==="hwSubmit"){ a.wait=true; return; }   // marked by the backend
+    if(S.hwv>=2){ a.wait=true; return; }   // marked by the backend
     const ans={}; let sc=0; x.data.items.forEach(i=>{ans[i.qid]=i.chosen; if(S.Q.find(q=>q.id===i.qid)?.answer===i.chosen)sc++}); a.status={n:x.data.items.length,score:sc,ts:x.ts,ans}; });
 }
 
@@ -641,7 +649,7 @@ const setHwActive = id => { if(S.user) store.set("hw_active_"+S.user.id,id||"");
 const getDraft = hw => { try{ const d=JSON.parse(store.get(draftKey(hw))||"null"); return d&&d.qids&&d.qids.length?d:null }catch(e){ return null } };
 function saveQuizDraft(){
   const Z=S.quiz; if(!S.user||!Z||Z.mode!=="quiz"||Z.submitted)return;
-  store.set(draftKey(Z.hw), JSON.stringify({hw:Z.hw||null,n:Z.n,qids:Z.list.map(q=>q.id),i:Z.i,ans:Z.ans,flags:Z.flags||[],start:Z.start,deadline:Z.untimed?null:Z.deadline,total:Z.total,mins:Z.mins,untimed:!!Z.untimed,cold:!!Z.cold}));
+  store.set(draftKey(Z.hw), JSON.stringify({hw:Z.hw||null,n:Z.n,qids:Z.list.map(q=>q.id),i:Z.i,ans:Z.ans,flags:Z.flags||[],start:Z.start,deadline:Z.untimed?null:Z.deadline,total:Z.total,mins:Z.mins,untimed:!!Z.untimed,cold:!!Z.cold,old:!!Z.old}));
 }
 function clearQuizDraft(hw){ const k=draftKey(hw); if(k) store.set(k,""); if(hw)setHwActive(""); }
 function tryResumeQuiz(){
@@ -1120,14 +1128,14 @@ async function openHw(id){
   list.forEach(q=>{ S.imgBad.delete(q.id); S.imgFail.delete(q.id); });   // a picture refused before the start is allowed now
   const at=q=>d?d.qids.indexOf(q.id):-1, cold=!over&&(d?!!d.cold:was);
   S.quiz={mode:"quiz",hw:id,n:r.n,redo:!!(a&&a.status&&a.status.n),list,i:d?Math.min(d.i||0,list.length-1):0,ans:list.map(q=>at(q)<0?null:(d.ans||[])[at(q)]||null),flags:list.map(q=>at(q)>=0&&!!(d.flags||[])[at(q)]),
-    start:r.start-off,deadline:r.end?r.end-off:Infinity,total:r.end?Math.round((r.end-r.start)/1000):0,mins:r.end?Math.round((r.end-r.start)/60000):0,untimed:!r.end,cold,confirm:false,submitted:false};
+    start:r.start-off,deadline:r.end?r.end-off:Infinity,total:r.end?Math.round((r.end-r.start)/1000):0,mins:r.end?Math.round((r.end-r.start)/60000):0,untimed:!r.end,cold,old:!!(d&&d.old),confirm:false,submitted:false};
   saveQuizDraft(); setHwActive(id); S.expLang=null; S.view="quiz"; if(d)toast(t("quizResumed")); render();
 }
 /* The backend has saved and marked an assignment: its answers may be shown now. */
 function hwDone(x,r){
   const items=r.items||[], qs=r.questions||[], Z=S.quiz;
   qs.forEach(q=>{ const i=S.Q.findIndex(o=>o.id===q.id); if(i>=0&&!q.locked)S.Q[i]=q; });
-  S.hid=S.hid||{}; items.forEach(i=>{ if(i.correct===null)S.hid[i.qid]=(S.hid[i.qid]||0)+1; else if(!S.att.some(a=>a.qid===i.qid&&Math.abs(a.ts-r.ts)<500)) S.att.push({qid:i.qid,chosen:i.chosen,correct:i.correct,ts:r.ts}); }); buildAttempts();   // may be in the list already if only the reply was lost
+  S.hid=S.hid||[]; items.forEach(i=>{ const l=i.correct===null?S.hid:S.att; if(!l.some(a=>a.qid===i.qid&&Math.abs(a.ts-r.ts)<500)) l.push({qid:i.qid,chosen:i.chosen,correct:i.correct,ts:r.ts}); }); buildAttempts();   // may be in the list already if only the reply was lost
   if(Z&&Z.wait&&Z.hw===x.data.id&&Z.n===x.data.n){ Z.list=qs; Z.ans=items.map(i=>i.chosen||null); Z.res=items.map(i=>i.correct); Z.late=r.late; Z.wait=false; if(S.view==="qresult")render(); }
 }
 function startHw(id){
