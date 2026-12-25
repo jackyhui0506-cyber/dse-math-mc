@@ -57,6 +57,7 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .chip.on{background:var(--pri);color:#fff}.chip:disabled{opacity:.4;cursor:not-allowed}
 .label{font-weight:700;margin-top:10px}.label span{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
 .match{background:var(--pri-soft);color:var(--pri);border-radius:12px;padding:12px 14px;font-weight:600;margin:6px 0 16px}
+.obbar:not([hidden])~main{padding-bottom:110px}.obbar{position:fixed;left:0;right:0;bottom:0;z-index:20;box-shadow:0 -2px 10px #0002;background:#fff6d6;color:#7a5b00;padding:10px 16px;font-size:14px;text-align:center}.obbar[hidden]{display:none}.obbar button{margin-left:8px;padding:5px 12px;font-size:13px}
 .scroll{max-height:560px;overflow:auto;padding-right:4px}
 /* quiz */
 .qbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -150,6 +151,7 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
   <button class="pill" id="pwBtn" hidden></button>
   <button class="pill" id="outBtn" hidden></button>
 </div></header>
+<div id="obBar" class="obbar" role="status" hidden></div>
 <main id="app"></main>
 
 <script>
@@ -284,7 +286,7 @@ const T = {
 
 /* ============ helpers ============ */
 const $ = s => document.querySelector(s);
-const store = {m:{}, get(k){try{return localStorage.getItem(k)}catch(e){return this.m[k]??null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){this.m[k]=v}}};
+const store = {m:{}, get(k){if(k in this.m)return this.m[k];try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v);delete this.m[k]}catch(e){this.m[k]=v}}};
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rich = s => esc(s).replace(/\n/g,"<br>");
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
@@ -292,7 +294,8 @@ const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.rand
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
   Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:{groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}}, sort:"order", expLang:null, err:"" };
 const HWT={
- zh:{hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
+ zh:{hwCont:"繼續",hwCont2:tm=>tm?`進行中，限時至 ${tm}`:"進行中",hwQuit:"離開這份練習？已作答的答案會保留在這部裝置，可以稍後繼續。",hwQuitT:"離開這份練習？已作答的答案會保留在這部裝置，但計時不會停止；時間到後再打開會自動交卷。",
+  hwLoadErr:"未能載入老師派發的練習，請檢查網絡。",retry:"再試",obMsg:n=>`有 ${n} 次作答未能上載，已保留在這部裝置，會自動重試。請勿清除瀏覽器資料。`,obDrop:"放棄",obDropQ:"確定放棄未上載的作答？放棄後不能復原，老師亦不會見到。",obOnce:"這份練習之前已經提交過，今次作答沒有計算。",obOut:"仍有作答未上載。登出後會保留在這部裝置，下次在這裡登入時會再上載。確定登出？",hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
   remove:"移除",rmConfirm:"確定把這題從錯題簿移除？之後如果再答錯，會重新加入。",close:"關閉",bdOpen:"✏️ 在題目上書寫",bdLine:"直線",bdPen:"筆",bdHi:"螢光筆",bdEr:"橡皮",bdMove:"捲動",bdUndo:"↶ 撤銷",bdClear:"清除全部",bdShow:"顯示答案",bdHide:"隱藏答案",bdFull:"全螢幕",bdWidth:"粗幼",bdClose:"結束書寫",bdConfirm:"板書內容未儲存，確定關閉？",bdHint:"用手指／手寫筆／滑鼠直接寫。需要上下捲動請按「捲動」。寫完一劃停住不放約 0.7 秒，會自動變直線。",bdAnsL:"作答",
   newHw:"＋ 新增練習",hwName:"練習名稱",hwClasses:"派發班別",hwTopics:"課題（不揀 = 全部）",hwYears:"年份（不揀 = 全部）",hwCount:"題目數目",hwLimit:"限時（分鐘，留空 = 不限時）",hwStart:"開放時間",hwDue:"截止時間",
   hwPick:"自動抽題",hwSel:"已選題目",hwPrev:"預覽",hwSwap:"換題",hwDel:"刪除",hwAdd:"加入",hwSearchPh:"手動加題：輸入年份、題號或關鍵字",hwSearch:"搜尋",hwSave:"儲存並派發",hwCancel:"取消",
@@ -304,7 +307,8 @@ const HWT={
   hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}\n\n確定派發？`,
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
- en:{hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",reviewHw:"Review",hwReviewTitle:"Assignment review",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
+ en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
+  hwLoadErr:"Could not load your teacher's assignments. Please check your connection.",retry:"Retry",obMsg:n=>`${n} submission${n==1?"":"s"} could not be uploaded. Saved on this device and will retry automatically. Please do not clear browser data.`,obDrop:"Discard",obDropQ:"Discard the answers that were not uploaded? This cannot be undone and your teacher will not see them.",obOnce:"This assignment was already submitted before, so this attempt was not counted.",obOut:"Some answers are not uploaded yet. They stay on this device and will upload next time you log in here. Log out?",hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",reviewHw:"Review",hwReviewTitle:"Assignment review",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
   remove:"Remove",rmConfirm:"Remove this question from your Mistake Book? If you get it wrong again it will come back.",close:"Close",bdOpen:"✏️ Write on question",bdLine:"Line",bdPen:"Pen",bdHi:"Highlighter",bdEr:"Eraser",bdMove:"Scroll",bdUndo:"↶ Undo",bdClear:"Clear all",bdShow:"Show answer",bdHide:"Hide answer",bdFull:"Fullscreen",bdWidth:"Size",bdClose:"Done",bdConfirm:"Your writing is not saved. Close anyway?",bdHint:"Write with finger / stylus / mouse. Press Scroll to move up and down. Hold still for 0.7s at the end of a stroke to snap it into a straight line.",bdAnsL:"Ans",
   newHw:"+ New assignment",hwName:"Title",hwClasses:"Classes",hwTopics:"Topics (none = all)",hwYears:"Years (none = all)",hwCount:"Number of questions",hwLimit:"Time limit (minutes, blank = none)",hwStart:"Opens at",hwDue:"Due at",
   hwPick:"Pick at random",hwSel:"Selected questions",hwPrev:"Preview",hwSwap:"Swap",hwDel:"Delete",hwAdd:"Add",hwSearchPh:"Add manually: year, question number or keyword",hwSearch:"Search",hwSave:"Save and assign",hwCancel:"Cancel",
@@ -329,9 +333,59 @@ async function api(action,data={}){
   if(!CONFIG.API_URL) return demoApi(action,data);
   const r = await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify({action,token:S.token,...data})}); // no custom headers => no CORS preflight
   const j = await r.json();
-  if(j.error){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } throw new Error(j.error); }
+  if(j.error){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } const e=new Error(j.error); e.srv=true; throw e; }   // srv: the backend itself refused (not a network failure)
   return j;
 }
+/* ============ outbox: answers are written here first and leave only after the backend has confirmed them ============ */
+const obKey=uid=>"outbox_"+uid;
+function obLoad(uid){ try{ const l=JSON.parse(store.get(obKey(uid))||"[]"); return Array.isArray(l)?l:[] }catch(e){ return [] } }
+function obSave(uid,l){ store.set(obKey(uid),JSON.stringify(l)); obBar(); }
+function obPatch(uid,id,o){ obSave(uid,obLoad(uid).map(x=>x.id===id?{...x,...o}:x)); }
+function obRemove(uid,id){ obSave(uid,obLoad(uid).filter(x=>x.id!==id)); }
+const obAnswers=x=>x.action==="answers"?x.data.items:[x.data];
+function obSend(action,data){   // call BEFORE adding the answers to S.att
+  const uid=S.user.id, x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ts:Date.now(),action,data,base:{},tried:0,rej:0,fail:false};
+  obAnswers(x).forEach(a=>{x.base[a.qid]=S.att.filter(b=>b.qid===a.qid).length});
+  obSave(uid,[...obLoad(uid),x]); obFlush();
+}
+/* A request may have reached the Sheet although its reply was lost: if the answers are already there, do not send them again. */
+function obReconcile(uid,attempts){
+  const by={}; [...attempts].sort((a,b)=>a.ts-b.ts).forEach(a=>(by[a.qid]=by[a.qid]||[]).push(String(a.chosen||"")));
+  const l=obLoad(uid), keep=l.filter(x=>!(x.tried&&obAnswers(x).every(a=>(by[a.qid]||[]).slice(x.base[a.qid]||0).includes(String(a.chosen||"")))));
+  if(keep.length!==l.length) obSave(uid,keep);
+}
+let obBusy=false;
+async function obFlush(fresh){
+  if(obBusy||!S.user||!S.token) return;
+  const uid=S.user.id, same=()=>S.user&&S.user.id===uid, done=new Set();
+  const run=async()=>{
+    for(;;){
+      const x=same()&&obLoad(uid).find(x=>!done.has(x.id)); if(!x) return;
+      try{
+        if(x.tried&&!fresh){ const j=await api("bootstrap"); if(!same())return; obReconcile(uid,j.attempts||[]); fresh=true; continue; }
+        done.add(x.id); obPatch(uid,x.id,{tried:x.tried+1});
+        await api(x.action,x.data); obRemove(uid,x.id);
+        if(same()&&String(x.data.mode||"").indexOf("hw:")===0) loadHw();
+      }catch(e){
+        if(e.srv&&e.message==="ONCE"){ obRemove(uid,x.id); toast(hT("obOnce")); if(same())loadHw(); continue; }
+        const rej=!!e.srv&&e.message!=="AUTH";
+        obPatch(uid,x.id,{fail:true,rej:x.rej+(rej?1:0)});
+        if(!rej||!done.has(x.id)) return;   // offline or session expired: keep everything and try again later
+      }
+    }
+  };
+  obBusy=true;
+  try{ if(navigator.locks) await navigator.locks.request(obKey(uid),{ifAvailable:true},k=>k?run():null); else await run(); }   // one tab at a time
+  finally{ obBusy=false; obBar(); }
+}
+function obRetry(){ if(S.user&&obLoad(S.user.id).length&&!(S.view==="quiz"&&S.quiz&&S.quiz.mode==="quiz"&&!S.quiz.submitted)) obFlush(); }   // never risk a forced logout during a timed quiz
+function obBar(){
+  const el=$("#obBar"), bad=S.user?obLoad(S.user.id).filter(x=>x.fail):[]; el.hidden=!bad.length; if(!bad.length){el.innerHTML="";return}
+  el.innerHTML=`${esc(hT("obMsg",bad.length))}<button class="btn" id="obGo">${hT("retry")}</button>${bad.some(x=>x.rej>=3)?`<button class="btn soft" id="obDrop">${hT("obDrop")}</button>`:""}`;
+  $("#obGo").onclick=()=>obFlush();
+  if($("#obDrop")) $("#obDrop").onclick=()=>{ if(!window.confirm(hT("obDropQ")))return; const u=S.user.id; obSave(u,obLoad(u).filter(x=>x.rej<3)); loadHw(); };
+}
+window.addEventListener("online",obRetry); setInterval(obRetry,60000);
 function demoApi(action,d){
   const key="demo_attempts";
   const load=()=>{try{return JSON.parse(store.get(key)||"[]")}catch(e){return[]}};
@@ -374,11 +428,21 @@ function buildAttempts(){
 async function boot(){
   const j = await api("bootstrap");
   S.Q = (j.questions||[]).filter(q=>q.active!==false && q.lu>=1 && q.lu<=MAXT);   // out-of-curriculum questions never shown
-  S.att = j.attempts||[]; S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)}); buildAttempts();
-  await loadHw();
+  S.att = j.attempts||[]; S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
+  const uid=S.user.id; obReconcile(uid,S.att); S.att=[...S.att];
+  obLoad(uid).forEach(x=>obAnswers(x).forEach(a=>{const q=S.Q.find(q=>q.id===a.qid); if(q)S.att.push({qid:a.qid,chosen:a.chosen,correct:a.chosen===q.answer,ts:x.ts})}));   // not uploaded yet, still counts here
+  buildAttempts(); S.hw=[];
+  await loadHw(); obFlush(true);
 }
 async function loadHw(){ if(S.user&&S.user.role==="teacher"){S.hw=[];return}
-  try{ S.hw=(await api("hwList")).assignments||[]; }catch(e){ S.hw=[]; } if(S.view==="home")render(true); }
+  const uid=S.user&&S.user.id;
+  try{ const l=(await api("hwList")).assignments||[]; if(!S.user||S.user.id!==uid)return; S.hw=l; S.hwErr=false; }catch(e){ S.hwErr=true; }   // keep the last known list
+  hwPending(); if(S.view==="home")render(true); }
+function hwPending(){   // handed in on this device but not uploaded yet = done
+  if(!S.user)return;
+  obLoad(S.user.id).forEach(x=>{ const m=String(x.data.mode||""), a=m.indexOf("hw:")===0&&S.hw.find(h=>h.id===m.slice(3)); if(!a)return;
+    const ans={}; let sc=0; x.data.items.forEach(i=>{ans[i.qid]=i.chosen; if(S.Q.find(q=>q.id===i.qid)?.answer===i.chosen)sc++}); a.status={n:x.data.items.length,score:sc,ts:x.ts,ans}; });
+}
 
 /* ============ filtering ============ */
 const inMB = q => S.A[q.id]?.everWrong;
@@ -403,8 +467,9 @@ function render(keep){
   $("#outBtn").hidden=!S.user; $("#pwBtn").hidden=!S.user; $("#pwBtn").textContent=t("chPw"); const isT=!!(S.user&&S.user.role==="teacher"); $("#roleBtn").hidden=!isT; $("#roleBtn").textContent=S.view==="teacher"?t("studentView"):t("teacherView"); $("#outBtn").textContent=t("logout");
   $("#who").textContent = S.user ? `${S.user.cls?S.user.cls+" ":""}${S.user.name}` : "";
   const v={login:vLogin,home:vHome,quiz:vQuiz,done:vDone,qresult:vQResult,progress:vProgress,mb:vMB,teacher:vTeacher}[S.view]();
-  const sc=keep?[...document.querySelectorAll("#app .hwlist")].map(e=>e.scrollTop):[];
-  $("#app").innerHTML=v; bind(); bindHelp(); typeset($("#app")); if(!keep)window.scrollTo(0,0);
+  const sc=keep?[...document.querySelectorAll("#app .hwlist")].map(e=>e.scrollTop):[], tl=keep&&$("#app .scroll")?.scrollTop;
+  $("#app").innerHTML=v; bind(); bindHelp(); typeset($("#app")); if(!keep)window.scrollTo(0,0); obBar();
+  if(tl&&$("#app .scroll"))$("#app .scroll").scrollTop=tl;
   document.querySelectorAll("#app .hwlist").forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
   if(S.view==="quiz"&&S.quiz.mode==="quiz"&&!S.quiz.submitted)startTimer(); else stopTimer();
 }
@@ -466,21 +531,29 @@ function vHome(){
     <button class="btn" id="start" ${m.length?"":"disabled"}>${S.mode==="quiz"?t("startQuiz"):t("start")}</button></div></div>`;
 }
 const defMin = n => Math.max(1,Math.ceil(n*75/45));   // DSE ratio: 75 minutes per 45 questions
-const draftKey = () => S.user ? "quiz_draft_" + S.user.id : "";
+/* An assignment has its own draft, so leaving it or starting another quiz neither loses the answers nor restarts the clock.
+   hw_active_<user> = the assignment open right now (reopened automatically after a reload). */
+const draftKey = hw => S.user ? "quiz_draft_" + S.user.id + (hw?"_hw_"+hw:"") : "";
+const setHwActive = id => { if(S.user) store.set("hw_active_"+S.user.id,id||""); };
+const getDraft = hw => { try{ const d=JSON.parse(store.get(draftKey(hw))||"null"); return d&&d.qids&&d.qids.length?d:null }catch(e){ return null } };
 function saveQuizDraft(){
-  const k=draftKey(), Z=S.quiz; if(!k||!Z||Z.mode!=="quiz"||Z.submitted)return;
-  store.set(k, JSON.stringify({hw:Z.hw||null,qids:Z.list.map(q=>q.id),i:Z.i,ans:Z.ans,flags:Z.flags||[],start:Z.start,deadline:Z.untimed?null:Z.deadline,total:Z.total,mins:Z.mins,untimed:!!Z.untimed}));
+  const Z=S.quiz; if(!S.user||!Z||Z.mode!=="quiz"||Z.submitted)return;
+  store.set(draftKey(Z.hw), JSON.stringify({hw:Z.hw||null,qids:Z.list.map(q=>q.id),i:Z.i,ans:Z.ans,flags:Z.flags||[],start:Z.start,deadline:Z.untimed?null:Z.deadline,total:Z.total,mins:Z.mins,untimed:!!Z.untimed}));
 }
-function clearQuizDraft(){ const k=draftKey(); if(k) store.set(k,""); }
+function clearQuizDraft(hw){ const k=draftKey(hw); if(k) store.set(k,""); if(hw)setHwActive(""); }
 function tryResumeQuiz(){
-  const k=draftKey(); if(!k||!S.Q.length||(S.user&&S.user.role==="teacher"))return false;
-  try{
-    const d=JSON.parse(store.get(k)||"null"); if(!d||!d.qids||!d.qids.length)return false;
-    const list=d.qids.map(id=>S.Q.find(q=>q.id===id)).filter(Boolean); if(list.length!==d.qids.length){clearQuizDraft();return false;}
-    if(d.hw){ const a=S.hw.find(x=>x.id===d.hw); if(!a||(a.once&&a.status&&a.status.n>0)){clearQuizDraft();return false;} }
-    S.quiz={mode:"quiz",hw:d.hw||null,list,i:Math.min(d.i||0,list.length-1),ans:d.ans||list.map(()=>null),flags:d.flags||list.map(()=>false),start:d.start||Date.now(),deadline:d.untimed?Infinity:(d.deadline||Date.now()),total:d.total||0,mins:d.mins||0,untimed:!!d.untimed,confirm:false,submitted:false};
-    S.expLang=null; S.view="quiz"; toast(t("quizResumed")); return true;
-  }catch(e){ clearQuizDraft(); return false; }
+  if(!S.user||!S.Q.length||S.user.role==="teacher")return false;
+  const old=getDraft(); if(old&&old.hw){ store.set(draftKey(old.hw),JSON.stringify(old)); store.set(draftKey(),""); setHwActive(old.hw); }   // draft saved by an earlier version of this page
+  const hw=store.get("hw_active_"+S.user.id);
+  return !!(hw&&resumeDraft(hw)) || resumeDraft(null);
+}
+function resumeDraft(hw){
+  const d=getDraft(hw); if(!d)return false;
+  const list=d.qids.map(id=>S.Q.find(q=>q.id===id)).filter(Boolean); if(list.length!==d.qids.length){clearQuizDraft(hw);return false;}
+  if(hw){ const a=S.hw.find(x=>x.id===hw); if(a?(a.once&&a.status&&a.status.n>0):!S.hwErr){clearQuizDraft(hw);return false;} }   // list not loaded (network) != assignment removed
+  S.quiz={mode:"quiz",hw:hw||null,list,i:Math.min(d.i||0,list.length-1),ans:d.ans||list.map(()=>null),flags:d.flags||list.map(()=>false),start:d.start||Date.now(),deadline:d.untimed?Infinity:(d.deadline||Date.now()),total:d.total||0,mins:d.mins||0,untimed:!!d.untimed,confirm:false,submitted:false};
+  if(hw)setHwActive(hw);
+  S.expLang=null; S.view="quiz"; toast(t("quizResumed")); return true;
 }
 function startQuiz(list,mode=S.mode){
   let l = (S.order==="paper" && S.pool!=="mb") ? [...list].sort((x,y)=>(x.year-y.year)||(x.qno-y.qno)) : shuffle(list);
@@ -602,12 +675,12 @@ function vTimed(){
    <div class="card"><h3>${t("qNav")}</h3><div class="nav" style="margin-top:12px">${nav}</div></div></div>`;
 }
 function submitQuiz(auto){
-  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true; clearQuizDraft();
+  const Z=S.quiz; if(!Z||Z.submitted)return; Z.submitted=true;
   document.querySelectorAll(".bd").forEach(x=>{if(x._cleanup)x._cleanup(); x.remove();}); Z.auto=auto;
   Z.used=Z.untimed?Math.round((Date.now()-Z.start)/1000):Math.min(Z.total,Math.round((Date.now()-Z.start)/1000));
   const items=Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||"",correct:Z.ans[i]===q.answer})), ts=Date.now();
+  obSend("answers",{items:items.map(({qid,chosen})=>({qid,chosen})),mode:Z.hw?"hw:"+Z.hw:"quiz"}); clearQuizDraft(Z.hw); hwPending();   // stored in the outbox first, only then drop the draft
   items.forEach(x=>S.att.push({...x,ts})); buildAttempts(); Z.res=items.map(x=>x.correct);   // unanswered counts as wrong -> Mistake Book
-  api("answers",{items:items.map(({qid,chosen})=>({qid,chosen})),mode:Z.hw?"hw:"+Z.hw:"quiz"}).then(()=>{if(Z.hw)loadHw()}).catch(()=>toast("⚠ Not saved / 未能儲存"));
   S.view="qresult"; render();
 }
 function vQResult(){
@@ -812,15 +885,15 @@ function bind(){
   }
   if(S.view==="home"){
     on("[data-hw]",e=>startHw(e.dataset.hw));
-    on("[data-hwrv]",e=>reviewHw(e.dataset.hwrv));
-    on("[data-lu]",e=>{ const v=e.dataset.lu; if(e.classList.contains("dis"))return; if(v==="all")S.selLU.clear(); else {const u=+v; S.selLU.has(u)?S.selLU.delete(u):S.selLU.add(u)} render(); });
-    on("[data-pool]",e=>{S.pool=e.dataset.pool;render()});
-    on("[data-sec]",e=>{S.sec=e.dataset.sec;render()});
-    on("[data-ord]",e=>{S.order=e.dataset.ord;render()});
-    on("[data-year]",e=>{const v=e.dataset.year; if(v==="all")S.selYear.clear(); else {const y=+v; S.selYear.has(y)?S.selYear.delete(y):S.selYear.add(y)} render()});
-    on("[data-n]",e=>{S.n=+e.dataset.n;render()});
-    on("[data-mode]",e=>{S.mode=e.dataset.mode;render()});
-    on("[data-tm]",e=>{S.timeMode=e.dataset.tm;render()});
+    on("[data-hwrv]",e=>reviewHw(e.dataset.hwrv)); on("#hwRetry",()=>loadHw());
+    on("[data-lu]",e=>{ const v=e.dataset.lu; if(e.classList.contains("dis"))return; if(v==="all")S.selLU.clear(); else {const u=+v; S.selLU.has(u)?S.selLU.delete(u):S.selLU.add(u)} render(true); });
+    on("[data-pool]",e=>{S.pool=e.dataset.pool;render(true)});
+    on("[data-sec]",e=>{S.sec=e.dataset.sec;render(true)});
+    on("[data-ord]",e=>{S.order=e.dataset.ord;render(true)});
+    on("[data-year]",e=>{const v=e.dataset.year; if(v==="all")S.selYear.clear(); else {const y=+v; S.selYear.has(y)?S.selYear.delete(y):S.selYear.add(y)} render(true)});
+    on("[data-n]",e=>{S.n=+e.dataset.n;render(true)});
+    on("[data-mode]",e=>{S.mode=e.dataset.mode;render(true)});
+    on("[data-tm]",e=>{S.timeMode=e.dataset.tm;render(true)});
     on("#start",()=>{const ci=$("#customMin"); if(ci)S.customMin=+ci.value||S.customMin; startQuiz(matching());});
     on("#openMB",()=>{S.view="mb";render()});
     on("#reviewDue",()=>practise(S.Q.filter(mbDue)));
@@ -833,7 +906,7 @@ function bind(){
     on("#flagBtn",()=>{S.quiz.flags=S.quiz.flags||S.quiz.list.map(()=>false); S.quiz.flags[S.quiz.i]=!S.quiz.flags[S.quiz.i]; saveQuizDraft(); render(true)});
     on("#prev",()=>{S.quiz.i--;saveQuizDraft();render()}); on("#nextT",()=>{S.quiz.i++;saveQuizDraft();render()});
     on("#submit",()=>{S.quiz.confirm=true;render(true)}); on("#keep",()=>{S.quiz.confirm=false;render(true)}); on("#yes",()=>submitQuiz(false));
-    on("#chg",()=>{ if(window.confirm(t("quitConfirm"))){clearQuizDraft();S.view="home";render()} });
+    on("#chg",()=>{ const Z=S.quiz; if(window.confirm(Z.hw?hT(Z.untimed?"hwQuit":"hwQuitT"):t("quitConfirm"))){ if(Z.submitted)return; if(Z.hw){saveQuizDraft();setHwActive("")} else clearQuizDraft(); S.view="home";render()} });
   }
   const redoWrong=()=>{const w=S.quiz.list.filter((_,i)=>!S.quiz.res[i]); const sp=S.pool,sn=S.n,so=S.order; S.pool="all"; S.n=0; S.order="rnd"; startQuiz(w,"ex"); S.pool=sp; S.n=sn; S.order=so;};
   if(S.view==="qresult"){
@@ -868,15 +941,14 @@ function bind(){
 }
 function choose(L){
   const Z=S.quiz; if(Z.pick!=null)return; const q=Z.list[Z.i], ok=L===q.answer;
-  const prev=S.A[q.id]?{...S.A[q.id]}:null; Z.pick=L; Z.res.push(ok);
+  const prev=S.A[q.id]?{...S.A[q.id]}:null; obSend("answer",{qid:q.id,chosen:L,correct:ok}); Z.pick=L; Z.res.push(ok);
   S.att.push({qid:q.id,chosen:L,correct:ok,ts:Date.now()}); buildAttempts(); Z.srs=srsMsg(prev,S.A[q.id],ok);
-  api("answer",{qid:q.id,chosen:L,correct:ok}).catch(()=>toast("⚠ Not saved / 未能儲存"));
   render();
 }
 function logout(){ S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
 $("#langBtn").onclick=()=>{S.lang=S.lang==="zh"?"en":"zh";store.set("lang",S.lang);S.expLang=null;render()};
 $("#themeBtn").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";store.set("theme",S.theme);render()};
-$("#outBtn").onclick=logout;
+$("#outBtn").onclick=()=>{ if(S.user&&obLoad(S.user.id).length&&!window.confirm(hT("obOut")))return; logout(); };
 
 /* ============ Assignments (teacher-created practice sets) ============ */
 const d2s=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -886,23 +958,25 @@ const fdt=ms=>ms?new Date(ms).toLocaleString(S.lang==="zh"?"zh-HK":"en-GB",{hour
 const fdtShort=ms=>{ if(!ms)return "–"; const d=new Date(ms); const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); return (hm==="00:00"||hm==="23:59")?fdate(ms):fdate(ms)+" "+hm; };
 const tgtName=c=>{ if(c.indexOf("g:")!==0)return esc(c); const g=(S.T.groups||[]).find(x=>"g:"+x.id===c); return g?"👥 "+esc(g.name):"👥 "+hT("grpUnknown"); };
 function hwCard(){
-  if(!S.hw.length) return "";
+  const err=S.hwErr?`<div class="demo" style="margin-top:12px">${hT("hwLoadErr")} <button class="btn soft" id="hwRetry" style="padding:5px 12px;font-size:13px">${hT("retry")}</button></div>`:"";
+  if(!S.hw.length) return err?`<div class="card"><h3>${hT("hwTitle")}</h3>${err}</div>`:"";
   const now=Date.now();
   const rows=[...S.hw].sort((a,b)=>(a.due||9e15)-(b.due||9e15)).map(a=>{
-    const nq=a.qids.filter(id=>S.Q.some(q=>q.id===id)).length, st=a.status||{n:0,score:0}, done=st.n>0, late=a.due&&now>a.due, locked=a.once&&done;
+    const nq=a.qids.filter(id=>S.Q.some(q=>q.id===id)).length, st=a.status||{n:0,score:0}, done=st.n>0, late=a.due&&now>a.due, locked=a.once&&done, dr=locked?null:getDraft(a.id);
     const chip=done?`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">${hT("done",st.score,a.qids.length)}</span>`
       :late?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${hT("overdue")}</span>`:`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("todo")}</span>`;
     const revBtn=done?`<button class="btn soft" data-hwrv="${esc(a.id)}" style="padding:6px 14px;font-size:13px">${hT("reviewHw")}</button>`:"";
-    const goBtn=locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${done?hT("redoHw"):hT("startHw")}</button>`;
-    return `<div class="mbrow"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small mut">${hT("hwMeta",nq,a.limit,fdtShort(a.due))}${a.once?" · "+hT("onceTag"):""}</div></div>${chip} ${revBtn} ${goBtn}</div>`}).join("");
-  return `<div class="card"><h3>${hT("hwTitle")}</h3>${rows}</div>`;
+    const goBtn=locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${dr?hT("hwCont"):done?hT("redoHw"):hT("startHw")}</button>`;
+    return `<div class="mbrow"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small mut">${hT("hwMeta",nq,a.limit,fdtShort(a.due))}${a.once?" · "+hT("onceTag"):""}${dr?" · <b>"+hT("hwCont2",dr.untimed?"":new Date(dr.deadline).toLocaleTimeString(S.lang==="zh"?"zh-HK":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}))+"</b>":""}</div></div>${chip} ${revBtn} ${goBtn}</div>`}).join("");
+  return `<div class="card"><h3>${hT("hwTitle")}</h3>${err}${rows}</div>`;
 }
 function startHw(id){
   const a=S.hw.find(x=>x.id===id); if(!a||(a.once&&a.status&&a.status.n>0))return;
+  if(resumeDraft(id)){ render(); return; }   // already started: same answers, same deadline
   const l=a.qids.map(i=>S.Q.find(q=>q.id===i)).filter(Boolean); if(!l.length){toast(hT("noQ"));return}
   const un=!a.limit, mins=a.limit||0;
   S.quiz={mode:"quiz",hw:a.id,list:l,i:0,ans:l.map(()=>null),flags:l.map(()=>false),start:Date.now(),deadline:un?Infinity:Date.now()+mins*60000,total:mins*60,mins,untimed:un,confirm:false,submitted:false};
-  saveQuizDraft(); S.expLang=null; S.view="quiz"; render();
+  saveQuizDraft(); setHwActive(a.id); S.expLang=null; S.view="quiz"; render();
 }
 function reviewHw(id){
   const a=S.hw.find(x=>x.id===id); if(!a||!a.status||!a.status.n)return;
