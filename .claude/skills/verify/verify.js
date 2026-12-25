@@ -57,6 +57,10 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
       e.querySelectorAll('.katex').forEach(x=>x.remove()); return /\$(?!\d)|\\[a-z]+/i.test(e.textContent);   // $ before a digit is money, e.g. $46 000
     }).map(q=>q.id));
     check(`數學符號（全部 ${Q.length} 題）`,!bad.length,bad.join(', '));
+    // Every question page at phone width: nothing may push the page or an option sideways
+    const wide=await p.evaluate(()=>{ const o=[]; for(const q of S.Q){ const w=q.answer==='A'?'B':'A'; S.quiz={mode:'ex',list:[q],i:0,res:[false],pick:w}; S.view='quiz'; render(true);
+      if(document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.opt .t')].some(e=>e.scrollWidth>e.clientWidth+1))o.push(q.id); } return o; });
+    check('每題手機版冇超出畫面',!wide.length,wide.join(', '));
     const noImg=Q.filter(q=>q.image&&!/^(https?:|data:|\/)/.test(q.image)&&!fs.existsSync(path.join(root,'images',q.image))).map(q=>q.id);
     check('題目圖片齊全',!noImg.length,noImg.join(', '));
     check('冇 JavaScript 錯誤',!errs.length,errs.join(' | '));
