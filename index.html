@@ -406,8 +406,8 @@ function obReconcile(uid,attempts){
 }
 /* An assignment done on a page from before hwStart cannot be handed in that way any more (HWOLD). It stays in the outbox marked "held", is not sent again,
    and openHw() fills its answers in, so the student can hand them in the new way. Only the first one counts; later ones were practice. */
-const obHeld=id=>S.user?obLoad(S.user.id).find(x=>x.held&&obHw(x)===id):null;
-function obDropHeld(id){ const u=S.user.id; if(obHeld(id)) obSave(u,obLoad(u).filter(x=>!(x.held&&obHw(x)===id))); }
+const obOld=id=>S.user?obLoad(S.user.id).find(x=>x.action==="answers"&&obHw(x)===id):null;   // held, or still on its way to being refused
+function obDropOld(id){ const u=S.user.id; if(obOld(id)) obSave(u,obLoad(u).filter(x=>!(x.action==="answers"&&obHw(x)===id))); }
 function obUncount(x){ S.att=S.att.filter(a=>a.ob!==x.id); S.hid=(S.hid||[]).filter(a=>a.ob!==x.id); buildAttempts(); }   // boot() counted it, but it was not saved
 let obBusy=false;
 async function obFlush(fresh){
@@ -424,7 +424,7 @@ async function obFlush(fresh){
         if(same()&&obHw(x)) loadHw();
       }catch(e){
         if(e.srv&&e.message==="ONCE"){ obRemove(uid,x.id); toast(hT("obOnce")); if(same()){ obUncount(x); loadHw(); } continue; }
-        if(e.srv&&e.message==="HWOLD"){ obPatch(uid,x.id,{held:true,fail:false}); if(same()){ obUncount(x); toast(hT("hwAgain")); loadHw(); } continue; }
+        if(e.srv&&e.message==="HWOLD"){ obPatch(uid,x.id,{held:true,fail:false,rej:0}); if(same()){ obUncount(x); toast(hT(S.hw.find(a=>a.id===obHw(x))?.status?.n?"obOnce":"hwAgain")); loadHw(); } continue; }
         const rej=!!e.srv&&e.message!=="AUTH"&&e.message!=="MUSTCHANGE";
         obPatch(uid,x.id,{fail:true,rej:x.rej+(rej?1:0)});
         if(!rej||!done.has(x.id)) return;   // offline or session expired: keep everything and try again later
@@ -440,7 +440,7 @@ function obBar(){
   const el=$("#obBar"), bad=S.user?obLoad(S.user.id).filter(x=>x.fail):[]; el.hidden=!bad.length; if(!bad.length){el.innerHTML="";return}
   el.innerHTML=`${esc(hT("obMsg",bad.length))}<button class="btn" id="obGo">${hT("retry")}</button>${bad.some(x=>x.rej>=3)?`<button class="btn soft" id="obDrop">${hT("obDrop")}</button>`:""}`;
   $("#obGo").onclick=()=>obFlush();
-  if($("#obDrop")) $("#obDrop").onclick=()=>{ if(!window.confirm(hT("obDropQ")))return; const u=S.user.id; obSave(u,obLoad(u).filter(x=>x.rej<3)); loadHw(); };
+  if($("#obDrop")) $("#obDrop").onclick=()=>{ if(!window.confirm(hT("obDropQ")))return; const u=S.user.id; obSave(u,obLoad(u).filter(x=>x.held||x.rej<3)); loadHw(); };
 }
 window.addEventListener("online",obRetry); setInterval(obRetry,60000);
 function demoApi(action,d){
@@ -514,7 +514,7 @@ async function loadHw(){ if(S.user&&S.user.role==="teacher"){S.hw=[];return}
 function hwPending(){   // handed in on this device but not uploaded yet = done
   if(!S.user)return;
   obLoad(S.user.id).forEach(x=>{ const id=obHw(x), a=id&&S.hw.find(h=>h.id===id); if(!a)return;
-    if(x.held){ if(a.status&&a.status.n)obDropHeld(id); return; }   // already handed in: the first hand-in counts
+    if(x.held){ if(a.status&&a.status.n)obRemove(S.user.id,x.id); return; }   // already handed in: the first hand-in counts
     if(S.hwv>=2){ if(x.action==="hwSubmit"||!a.run)a.wait=true; return; }   // marked by the backend
     const ans={}; let sc=0; x.data.items.forEach(i=>{ans[i.qid]=i.chosen; if(S.Q.find(q=>q.id===i.qid)?.answer===i.chosen)sc++}); a.status={n:x.data.items.length,score:sc,ts:x.ts,ans}; });
 }
@@ -797,7 +797,7 @@ function submitQuiz(auto){
   document.querySelectorAll(".bd").forEach(x=>{if(x._cleanup)x._cleanup(); x.remove();}); Z.auto=auto;
   Z.used=Z.untimed?Math.round((Date.now()-Z.start)/1000):Math.min(Z.total,Math.round((Date.now()-Z.start)/1000));
   if(Z.hw&&Z.n){   // marked by the backend; hwDone() shows the result when the reply arrives
-    Z.wait=true; S.view="qresult"; obSend("hwSubmit",{id:Z.hw,n:Z.n,items:Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||""}))}); obDropHeld(Z.hw); clearQuizDraft(Z.hw); hwPending(); render(); return;
+    Z.wait=true; S.view="qresult"; obSend("hwSubmit",{id:Z.hw,n:Z.n,items:Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||""}))}); obDropOld(Z.hw); clearQuizDraft(Z.hw); hwPending(); render(); return;
   }
   const items=Z.list.map((q,i)=>({qid:q.id,chosen:Z.ans[i]||"",correct:Z.ans[i]===q.answer})), ts=Date.now();
   obSend("answers",{items:items.map(({qid,chosen})=>({qid,chosen})),mode:Z.hw?"hw:"+Z.hw:"quiz"}); clearQuizDraft(Z.hw); hwPending();   // stored in the outbox first, only then drop the draft
@@ -1100,7 +1100,7 @@ function hwCard(){
       :late?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${hT("overdue")}</span>`:`<span class="pillst" style="background:var(--na);color:var(--mut)">${hT("todo")}</span>`;
     const revBtn=done?`<button class="btn soft" data-hwrv="${esc(a.id)}" style="padding:6px 14px;font-size:13px">${hT("reviewHw")}</button>`:"";
     const goBtn=locked?"":`<button class="btn ${done?"soft":""}" data-hw="${esc(a.id)}" style="padding:6px 16px;font-size:13px">${dr?hT("hwCont"):done?hT("redoHw"):hT("startHw")}</button>`;
-    const kept=!done&&obHeld(a.id), hint=kept?hT(shut?"hwKeptShut":"hwKept"):shut&&!done&&!a.wait?hT("hwClosed"):S.hwv>=2&&done&&!locked?hT("hwRedoNote"):"";
+    const kept=!done&&obOld(a.id)?.held, hint=kept?hT(shut?"hwKeptShut":"hwKept"):shut&&!done&&!a.wait?hT("hwClosed"):S.hwv>=2&&done&&!locked?hT("hwRedoNote"):"";
     return `<div class="mbrow" style="flex-wrap:wrap"><div style="flex:1;min-width:min(100%,190px)"><b>${esc(a.title)}</b><div class="small mut">${hT("hwMeta",nq,a.limit,fdtShort(a.due))}${a.once?" · "+hT("onceTag"):""}${dr?" · <b>"+hT("hwCont2",dr.untimed?"":new Date(dr.deadline).toLocaleTimeString(S.lang==="zh"?"zh-HK":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false}))+"</b>":""}</div>${hint?`<div class="small mut">${hint}</div>`:""}</div>${chip} ${revBtn} ${goBtn}</div>`}).join("");
   return `<div class="card"><h3>${hT("hwTitle")}</h3>${err}${rows}${held?`<div class="note" style="margin-top:12px">${hT("hwHeld",held)}</div>`:""}</div>`;
 }
@@ -1111,17 +1111,17 @@ async function openHw(id){
   if(obLoad(uid).some(x=>x.action==="hwSubmit"&&x.data.id===id)){ toast(hT("hwWaitUp")); obFlush(); return; }
   hwBusy=true; let r;
   try{ r=await api("hwStart",{id}); }
-  catch(e){ if(S.token===tk){ const m={HWLATE:"hwErrLate",HWNOTOPEN:"hwErrOpen",HWNONE:"hwErrGone",ONCE:"hwErrOnce"}[e.message]; if(e.message==="ONCE"){ clearQuizDraft(id); obDropHeld(id); } else if(m)setHwActive(""); if(m||!e.srv)toast(hT(m||"hwNeedNet")); else if(e.message!=="AUTH"&&e.message!=="MUSTCHANGE")toast(e.message); if(m)loadHw(); } return; }
+  catch(e){ if(S.token===tk){ const m={HWLATE:"hwErrLate",HWNOTOPEN:"hwErrOpen",HWNONE:"hwErrGone",ONCE:"hwErrOnce"}[e.message]; if(e.message==="ONCE"){ clearQuizDraft(id); obDropOld(id); } else if(m)setHwActive(""); if(m||!e.srv)toast(hT(m||"hwNeedNet")); else if(e.message!=="AUTH"&&e.message!=="MUSTCHANGE")toast(e.message); if(m)loadHw(); } return; }
   finally{ hwBusy=false; }
   if(S.token!==tk)return;
   const off=r.now-Date.now(), a=S.hw.find(x=>x.id===id); S.off=off; if(a)a.run={n:r.n,start:r.start,end:r.end};
   if(S.view!=="home"){ toast(hT("hwBegan",a?a.title:"")); return; }   // moved on meanwhile
   const list=r.questions||[]; if(!list.length){ toast(hT("noQ")); return; }
-  const kept=obHeld(id), had={}; if(kept)kept.data.items.forEach(i=>{had[i.qid]=i.chosen||null});
+  const kept=S.hw.find(x=>x.id===id)?.status?.n?null:obOld(id), had={}; if(kept)kept.data.items.forEach(i=>{had[i.qid]=i.chosen||null});
   let d=getDraft(id); if(d&&(d.n?d.n!==r.n:kept))d=null;   // left over from an earlier attempt
   /* No answers here although it was already running: they may be on another device, so ask before a second paper is begun or a blank one handed in. */
-  const blank=!d||d.cold&&!(d.ans||[]).some(Boolean), over=!!r.end&&r.now>=r.end, was=r.now-r.start>5000;
-  if(blank&&over?!window.confirm(hT("hwTimeGone")):!d&&was&&!window.confirm(hT("hwElse",new Date(r.start-off).toLocaleTimeString(S.lang==="zh"?"zh-HK":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false})))){ setHwActive(""); loadHw(); return; }
+  const blank=!kept&&(!d||d.cold&&!(d.ans||[]).some(Boolean)), over=!!r.end&&r.now>=r.end, was=r.now-r.start>5000;
+  if(blank&&over?!window.confirm(hT("hwTimeGone")):!d&&!kept&&was&&!window.confirm(hT("hwElse",new Date(r.start-off).toLocaleTimeString(S.lang==="zh"?"zh-HK":"en-GB",{hour:"2-digit",minute:"2-digit",hour12:false})))){ setHwActive(""); loadHw(); return; }
   list.forEach(q=>{ S.imgBad.delete(q.id); S.imgFail.delete(q.id); });   // a picture refused before the start is allowed now
   const at=q=>d?d.qids.indexOf(q.id):-1, cold=!over&&(d?!!d.cold:was);
   S.quiz={mode:"quiz",hw:id,n:r.n,redo:!!(a&&a.status&&a.status.n),list,i:d?Math.min(d.i||0,list.length-1):0,ans:list.map(q=>(at(q)<0?null:(d.ans||[])[at(q)])||had[q.id]||null),flags:list.map(q=>at(q)>=0&&!!(d.flags||[])[at(q)]),
