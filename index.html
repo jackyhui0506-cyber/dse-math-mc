@@ -83,6 +83,8 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .bd .paper .opt:disabled{opacity:1;cursor:default}.bd .paper .opt:disabled .t{color:#1b2140}
 .bd canvas{position:absolute;left:0;top:0;touch-action:none;z-index:1}
 .qtext{font-size:18px;font-weight:500;margin-bottom:12px;overflow-wrap:anywhere}
+.bd [data-qir]{position:relative;z-index:2}
+.qwait{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:160px;padding:12px;color:#555}
 .qimg{max-width:100%;border:1px solid var(--line);border-radius:12px;margin:6px 0 14px;background:#fff}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:13px 16px;margin-bottom:10px;font:inherit;cursor:pointer}
 .opt:hover:not(:disabled){border-color:var(--pri)}
@@ -182,6 +184,36 @@ const MAXT = 25;
 const topicsOf = q => (q.topics && q.topics.length) ? q.topics : [q.lu];       // a question can belong to several topics
 const inTopic = (q,u) => topicsOf(q).includes(u);
 const imgSrc = f => /^(https?:|data:|\/)/.test(f) ? f : "images/" + f;           // bare file name = file in the images folder
+/* Pictures: once the backend has an image folder (S.imgv) they are fetched after login in small batches and kept in memory only. */
+const IMG_BATCH = 10;   // same limit as the backend
+const imgTag = src => `<img class="qimg" src="${esc(src)}" alt="">`;
+const imgLazy = q => !!(S.imgv && q.image && !/^(https?:|data:|\/)/.test(q.image));
+const imgFailed = id => S.imgBad.has(id)||S.imgFail.has(id);
+const imgWait = id => `<div class="qimg qwait" data-qi="${esc(id)}">${imgFailed(id)?`${t("imgErr")} <button class="btn soft" data-qir="${esc(id)}">${t("imgRetry")}</button>`:t("loading")}</div>`;
+function qImg(q){ if(!q.image) return ""; if(!imgLazy(q)) return imgTag(imgSrc(q.image)); if(S.img[q.id]) return imgTag(S.img[q.id]); imgWant([q],S.imgTop); return imgWait(q.id); }
+function imgWant(list,to=S.imgQ){   // S.imgTop: pictures on screen, in page order, loaded before S.imgQ: pictures fetched ahead
+  list.forEach(q=>{ if(q&&imgLazy(q)&&!S.img[q.id]&&!imgFailed(q.id)&&!S.imgNow.includes(q.id)&&!to.includes(q.id)) to.push(q.id); });
+  if(!S.imgNow.length&&(S.imgTop.length||S.imgQ.length)) setTimeout(imgLoad,0);
+}
+async function imgLoad(){
+  if(S.imgNow.length) return;
+  const ids=[...new Set([...S.imgTop,...S.imgQ])].filter(id=>!S.img[id]).slice(0,IMG_BATCH), run=S.imgRun; S.imgNow=ids;
+  S.imgTop=S.imgTop.filter(x=>!ids.includes(x)); S.imgQ=S.imgQ.filter(x=>!ids.includes(x)&&!S.img[x]); if(!ids.length) return;
+  let got=null;
+  for(const wait of [2000,5000,0]){   // a short network problem repairs itself
+    try{ got=(await api("images",{qids:ids},true)).images||{}; }catch(e){ if(e.srv&&["AUTH","MUSTCHANGE"].includes(e.message)) S.imgOff=true; }   // quiet: a picture must never sign a student out during a quiz
+    if(run!==S.imgRun) return;   // signed out or loaded again meanwhile
+    if(got||S.imgOff||!wait) break;
+    await new Promise(f=>setTimeout(f,wait)); if(run!==S.imgRun) return;
+  }
+  S.imgNow=[]; const lost=[...ids]; if(S.imgOff){ lost.push(...S.imgTop,...S.imgQ); S.imgTop=[]; S.imgQ=[]; }
+  lost.forEach(id=>{ if(got&&got[id]) S.img[id]=got[id]; else (got?S.imgBad:S.imgFail).add(id); imgShow(id); });   // imgBad: the backend has no picture to give; imgFail: could not ask, tried again on the next page
+  imgLoad();
+}
+function imgShow(id){ document.querySelectorAll("[data-qi]").forEach(e=>{ if(e.dataset.qi===id) e.outerHTML=S.img[id]?imgTag(S.img[id]):imgWait(id); }); }
+function imgPage(){ S.imgQ=[...S.imgTop,...S.imgQ]; S.imgTop=[]; if(!S.imgOff) S.imgFail.clear(); }   // a new page: its own pictures come first
+function imgReset(on){ S.imgv=!!on; S.img={}; S.imgTop=[]; S.imgQ=[]; S.imgNow=[]; S.imgBad=new Set(); S.imgFail=new Set(); S.imgOff=false; S.imgRun=(S.imgRun||0)+1; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-qir]"); if(!b) return; const id=b.dataset.qir; S.imgOff=false; S.imgBad.delete(id); S.imgFail.delete(id); imgWant([{id,image:"x"}],S.imgTop); imgShow(id); });
 const topicTag = q => topicsOf(q).map(n => n + ". " + luName(n)).join(" / ");
 
 /* ============ i18n ============ */
@@ -230,7 +262,7 @@ const T = {
   cName:"Name",cClass:"Class",cAns:"Answers",cAcc:"Accuracy",cTried:"Tried",cOpen:"Open mistakes",cLast:"Last active",never:"never",today:"today",yesterday:"yesterday",
   daysAgo:n=>`${n} days ago`,inactive:n=>`${n}+ days inactive`,lowAcc:"low accuracy",hardNote:"Questions with at least 3 answers, lowest accuracy first.",
   cQ:"Question",cWrong:"Most common wrong answer",detailBack:"← All students",recent:"Recent answers",openMist:"Open mistakes",
-  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",retry:"Reload",
+  demoT:"Demo data. Connect the Google Sheet backend to see your real students.",noData:"No data yet.",imgErr:"The picture could not be loaded.",imgRetry:"Try again",retry:"Reload",
   sessExp:"Session expired. Please sign in again.",secL:"Section",secAll:"All",secA:"Section A (Q1–30)",secB:"Section B (Q31–45)",
   ordL:"Question order",ordRnd:"Random",ordPaper:"Paper order (Q1→Q45)",flagQ:"🚩 Flag",unflagQ:"🚩 Flagged",
   quizResumed:"Resumed your unfinished quiz.",resetPw:"Reset password",resetPwTitle:n=>`Reset password for ${n}`,resetPwDone:"Password has been reset."},
@@ -278,7 +310,7 @@ const T = {
   cName:"姓名",cClass:"班別",cAns:"作答",cAcc:"答對率",cTried:"已做",cOpen:"待改正",cLast:"最後練習",never:"從未",today:"今日",yesterday:"昨日",
   daysAgo:n=>`${n} 日前`,inactive:n=>`${n} 日以上沒練習`,lowAcc:"答對率偏低",hardNote:"至少 3 次作答的題目，答對率由低至高。",
   cQ:"題目",cWrong:"最常見錯誤選項",detailBack:"← 全部學生",recent:"最近作答",openMist:"待改正錯題",
-  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",retry:"重新載入",
+  demoT:"示範數據。連接 Google Sheet 後端後會顯示真實學生。",noData:"暫時沒有數據。",imgErr:"圖片未能載入。",imgRetry:"再試",retry:"重新載入",
   sessExp:"登入已逾時，請重新登入。",secL:"試卷部分",secAll:"全部",secA:"甲部 (Q1–30)",secB:"乙部 (Q31–45)",
   ordL:"題目次序",ordRnd:"隨機",ordPaper:"按原卷題號 (Q1→Q45)",flagQ:"🚩 標記",unflagQ:"🚩 已標記",
   quizResumed:"已還原上次未完成的測驗進度。",resetPw:"重設密碼",resetPwTitle:n=>`重設 ${n} 的密碼`,resetPwDone:"已重設學生密碼。"}
@@ -294,7 +326,7 @@ const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.rand
 const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
 function ownT(){ const u=S.user&&S.user.id; if(u&&S.T.uid!==u){ S.T=newT(); S.T.uid=u; } return S.T; }   // another person signed in: drop the previous teacher's data. The same teacher keeps an unsaved form.
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
-  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), sort:"order", expLang:null, err:"" };
+  Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), imgv:false, img:{}, imgTop:[], imgQ:[], imgNow:[], imgBad:new Set(), imgFail:new Set(), imgOff:false, imgRun:0, sort:"order", expLang:null, err:"" };
 const HWT={
  zh:{hwCont:"繼續",hwCont2:tm=>tm?`進行中，限時至 ${tm}`:"進行中",hwQuit:"離開這份練習？已作答的答案會保留在這部裝置，可以稍後繼續。",hwQuitT:"離開這份練習？已作答的答案會保留在這部裝置，但計時不會停止；時間到後再打開會自動交卷。",
   hwLoadErr:"未能載入老師派發的練習，請檢查網絡。",retry:"再試",obMsg:n=>`有 ${n} 次作答未能上載，已保留在這部裝置，會自動重試。請勿清除瀏覽器資料。`,obDrop:"放棄",obDropQ:"確定放棄未上載的作答？放棄後不能復原，老師亦不會見到。",obOnce:"這份練習之前已經提交過，今次作答沒有計算。",obOut:"仍有作答未上載。登出後會保留在這部裝置，下次在這裡登入時會再上載。確定登出？",hwTitle:"老師派發的練習",todo:"未做",overdue:"已過期",done:(s,n)=>`已完成 ${s}/${n}`,startHw:"開始",redoHw:"重做",reviewHw:"查看檢討",hwReviewTitle:"練習檢討",hwMeta:(n,l,d)=>`${n} 題 · ${l?l+" 分鐘":"不限時"} · 截止 ${d}`,noQ:"找不到這份練習的題目",noLimit:"不限時",
@@ -342,11 +374,11 @@ const SAMPLE = [
   {"id": "SAMPLE-Q5", "lu": 21, "topics": [21], "year": 2000, "qno": 5, "source": "Sample", "q": "A fair die is thrown once. Find the probability of getting an even number.", "opts": ["$\\dfrac{1}{6}$", "$\\dfrac{1}{2}$", "$\\dfrac{1}{3}$", "$\\dfrac{2}{3}$"], "answer": "B", "exp_en": "Three of the six outcomes (2, 4, 6) are even: $\\frac{3}{6}=\\frac{1}{2}$.", "exp_zh": "六個結果中有三個（2、4、6）是偶數：$\\frac{3}{6}=\\frac{1}{2}$。", "image": "", "pct": 0, "active": true, "simple_en": "", "simple_zh": "", "wrong_en": "", "wrong_zh": "", "sim_en": "", "sim_zh": ""},
   {"id": "SAMPLE-Q6", "lu": 22, "topics": [22], "year": 2000, "qno": 6, "source": "Sample", "q": "Find the mean of $4$, $6$, $8$ and $10$.", "opts": ["$6$", "$6.5$", "$7$", "$8$"], "answer": "C", "exp_en": "Mean $=\\frac{4+6+8+10}{4}=7$.", "exp_zh": "平均值 $=\\frac{4+6+8+10}{4}=7$。", "image": "", "pct": 0, "active": true, "simple_en": "", "simple_zh": "", "wrong_en": "", "wrong_zh": "", "sim_en": "", "sim_zh": ""}
 ];
-async function api(action,data={}){
+async function api(action,data={},quiet){   // quiet: report a refused session to the caller only
   if(!CONFIG.API_URL) return demoApi(action,data);
   const tk=S.token, r = await fetch(CONFIG.API_URL,{method:"POST",body:JSON.stringify({action,token:S.token,...data})}); // no custom headers => no CORS preflight
   const j = await r.json();
-  if(j.error){ if(tk===S.token){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } if(j.error==="MUSTCHANGE") needPw(); }   // a late reply must not touch whoever has signed in since
+  if(j.error){ if(tk===S.token&&!quiet){ if(j.error==="AUTH"){ logout(); toast(t("sessExp")); } if(j.error==="MUSTCHANGE") needPw(); }   // a late reply must not touch whoever has signed in since
     const e=new Error(j.error); e.srv=true; throw e; }   // srv: the backend itself refused (not a network failure)
   return j;
 }
@@ -440,7 +472,7 @@ function buildAttempts(){
   for(const qid in S.rm){ const r=S.A[qid]; if(r&&r.everWrong&&!r.grad&&S.rm[qid]>r.lw){r.grad=true;r.due=0} }   // removed by the student after the last wrong answer
 }
 async function boot(){
-  const j = await api("bootstrap");
+  const j = await api("bootstrap"); imgReset(j.imgv);
   if(S.user&&S.user.mustChange){ delete S.user.mustChange; saveSess(); }   // the backend accepts this session, so the saved flag is out of date
   S.Q = (j.questions||[]).filter(q=>q.active!==false && q.lu>=1 && q.lu<=MAXT);   // out-of-curriculum questions never shown
   S.att = j.attempts||[]; S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
@@ -476,7 +508,7 @@ function matching(){
 }
 
 /* ============ views ============ */
-function render(keep){ ownT();
+function render(keep){ ownT(); imgPage();
   document.documentElement.dataset.theme=S.theme;
   $("#appTitle").textContent = S.lang==="zh"?"DSE 數學選擇題練習":"DSE Math MC Practice";
   $("#langBtn").textContent=t("lang"); $("#themeBtn").textContent=S.theme==="dark"?t("day"):t("night");
@@ -487,6 +519,7 @@ function render(keep){ ownT();
   $("#app").innerHTML=v; bind(); bindHelp(); typeset($("#app")); if(!keep)window.scrollTo(0,0); obBar();
   if(tl&&$("#app .scroll"))$("#app .scroll").scrollTop=tl;
   document.querySelectorAll("#app .hwlist").forEach((e,i)=>{if(sc[i])e.scrollTop=sc[i]});
+  if(S.view==="quiz") imgWant(S.quiz.mode==="quiz"?S.quiz.list:S.quiz.list.slice(S.quiz.i,S.quiz.i+2*IMG_BATCH));   // fetch ahead; a timed quiz gets all its pictures while the sign-in is still fresh
   if(S.view==="quiz"&&S.quiz.mode==="quiz"&&!S.quiz.submitted)startTimer(); else stopTimer();
 }
 function vLogin(){
@@ -636,7 +669,7 @@ function vQuiz(){
   return `<div class="card qbar"><b>${t("qOf",Z.i+1,Z.list.length)}</b><div class="seg">${seg}</div><span class="mut small">${t("corr",c,Z.res.length)}</span>
     <a href="#" id="chg" style="color:var(--pri);font-weight:600;font-size:14px;text-decoration:none">${t("change")}</a></div>
   <div class="qgrid"><div class="card"><button class="btn soft" data-board style="float:right;padding:6px 12px;font-size:13px">${hT("bdOpen")}</button><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
-    <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}</div><div>${side}</div></div>`;
+    <div class="qtext">${rich(q.q)}</div>${qImg(q)}${opts}</div><div>${side}</div></div>`;
 }
 function vDone(){
   const Z=S.quiz, c=Z.res.filter(Boolean).length, wrongs=Z.list.filter((_,i)=>!Z.res[i]);
@@ -713,7 +746,7 @@ function vTimed(){
     <button class="btn" id="submit" style="padding:9px 20px">${t("submit")}</button></div>
   ${Z.confirm?`<div class="confirm"><b>${t("confirmQ",n-na)}</b><button class="btn" id="yes" style="padding:8px 18px">${t("yesSubmit")}</button><button class="btn soft" id="keep" style="padding:8px 18px">${t("keep")}</button></div>`:""}
   <div class="qgrid"><div class="card"><span style="float:right;display:flex;gap:6px"><button class="btn ${fl?"":"soft"}" id="flagBtn" style="padding:6px 12px;font-size:13px">${fl?t("unflagQ"):t("flagQ")}</button><button class="btn soft" data-board style="padding:6px 12px;font-size:13px">${hT("bdOpen")}</button></span><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
-    <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}
+    <div class="qtext">${rich(q.q)}</div>${qImg(q)}${opts}
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn soft" id="prev" ${Z.i?"":"disabled"}>${t("prev")}</button><button class="btn soft" id="nextT" ${Z.i<n-1?"":"disabled"}>${t("next")}</button></div></div>
    <div class="card"><h3>${t("qNav")}</h3><div class="nav" style="margin-top:12px">${nav}</div></div></div>`;
 }
@@ -733,7 +766,7 @@ function vQResult(){
     const opts=optHtml(q,L=>L===q.answer?{cls:"right",mark:t("right"),dis:true}:L===a?{cls:"wrong",mark:t("yours"),dis:true}:{cls:"",mark:"",dis:true});
     return `<div class="card exp rv ${ok?"ok":"bad"}"><div class="rvh"><b>${i+1}.</b><span class="tag" style="margin:0">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
       <span class="verdict ${ok?"ok":"bad"}">${ok?"✓ "+t("correct"):a?"✕ "+t("incorrect"):"✕ "+t("unans")}</span></div>
-      <div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}${opts}
+      <div class="qtext">${rich(q.q)}</div>${qImg(q)}${opts}
       <div class="why"><span>${t("why")}</span></div><div>${rich(exp)}</div>${q.pct?`<div class="note">${t("rate",q.pct)}</div>`:""}${helpBlock(q,a)}</div>`}).join("");
   return `<div class="card" style="text-align:center"><h2>${Z.reviewOnly?esc(Z.title||hT("hwReviewTitle")):t("quizDone")}</h2>${Z.auto?`<div class="note bad" style="display:inline-block">${t("autoSub")}</div>`:""}
     <div class="tiles" style="justify-content:center;margin:16px 0"><div class="tile ok"><b>${c} / ${n}</b><span>${t("scoreL")} (${pct(c,n)}%)</span></div>
@@ -998,7 +1031,7 @@ function choose(L){
   S.att.push({qid:q.id,chosen:L,correct:ok,ts:Date.now()}); buildAttempts(); Z.srs=srsMsg(prev,S.A[q.id],ok);
   render();
 }
-function logout(){ loginPw=""; S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
+function logout(){ loginPw=""; imgReset(false); S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
 $("#langBtn").onclick=()=>{S.lang=S.lang==="zh"?"en":"zh";store.set("lang",S.lang);S.expLang=null;render()};
 $("#themeBtn").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";store.set("theme",S.theme);render()};
 $("#outBtn").onclick=()=>{ if(S.user&&obLoad(S.user.id).length&&!window.confirm(hT("obOut")))return; logout(); };
@@ -1106,7 +1139,7 @@ function vHwForm(){
 function previewQ(id){
   const q=S.Q.find(x=>x.id===id); if(!q)return;
   const o=document.createElement("div"); o.className="ov"; const exp=S.lang==="zh"?(q.exp_zh||q.exp_en):(q.exp_en||q.exp_zh);
-  o.innerHTML=`<div class="card" style="max-width:640px;max-height:90vh;overflow:auto"><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span><div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}
+  o.innerHTML=`<div class="card" style="max-width:640px;max-height:90vh;overflow:auto"><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span><div class="qtext">${rich(q.q)}</div>${qImg(q)}
     ${optHtml(q,L=>L===q.answer?{cls:"right",mark:t("right"),dis:true}:{cls:"",mark:"",dis:true})}<div class="why"><span>${t("why")}</span></div><div>${rich(exp)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="pvBoard">${hT("bdOpen")}</button><button class="btn soft" id="pvClose">${hT("close")}</button></div></div>`;
   document.body.appendChild(o); o.querySelector("#pvBoard").onclick=()=>{o.remove();openBoard(id)}; o.querySelector("#pvClose").onclick=()=>o.remove(); o.addEventListener("click",ev=>{if(ev.target===o)o.remove()}); typeset(o);
 }
@@ -1132,7 +1165,7 @@ function openBoard(id,stu){
     <div class="scr"><div class="wrap"><div class="paper"></div><canvas></canvas></div></div>`;
   document.body.appendChild(o);
   const scr=o.querySelector(".scr"), wrap=o.querySelector(".wrap"), paper=o.querySelector(".paper"), cv=o.querySelector("canvas"), ctx=cv.getContext("2d");
-  const fillPaper=()=>{ paper.innerHTML=`<span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span><div class="qtext">${rich(q.q)}</div>${q.image?`<img class="qimg" src="${esc(imgSrc(q.image))}" alt="">`:""}
+  const fillPaper=()=>{ paper.innerHTML=`<span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span><div class="qtext">${rich(q.q)}</div>${qImg(q)}
     ${optHtml(q,L=>show&&L===q.answer?{cls:"right",mark:t("right"),dis:true}:(stu&&curAns()===L?{cls:"pick",mark:"",dis:true}:{cls:"",mark:"",dis:true}))}
     ${show?`<div class="why"><span>${t("why")}</span></div><div>${rich(exp())}</div>`:""}<div class="small mut" style="margin-top:24px">${hT("bdHint")}</div>`; typeset(paper); };
   const draw=()=>{ raf=0; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); const d=window.devicePixelRatio||1; ctx.setTransform(d,0,0,d,0,0); ctx.lineCap="round"; ctx.lineJoin="round";
