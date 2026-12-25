@@ -43,7 +43,7 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
 
     // Exercise: 5 questions, 3 right and 2 wrong
     await p.click('[data-n="5"]'); await p.click('#start');
-    await p.click('[data-qir]'); await p.waitForSelector('img.qimg'); check('圖片載入失敗後可以再試',true);
+    await p.waitForSelector('img.qimg'); check('圖片載入失敗後會自動再試',imgCalls.length>1);
     for(let i=0;i<5;i++){ await p.click(`[data-opt=${i<3?await right():await wrong()}]`); if(!i){ await page('exercise'); const im=await p.locator('.qimg').evaluate(async e=>{await e.decode(); return e.getBoundingClientRect().width}); check('題目圖片顯示正常',im>0&&im<=390,im+'px'); } await p.click('#next'); }
     check('Exercise 分數 3/5',(await score()).replace(/\s/g,'')==='3/5',await score()); await page('exercise-result');
 
