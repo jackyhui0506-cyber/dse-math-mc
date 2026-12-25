@@ -33,12 +33,15 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
     const right=()=>p.evaluate(()=>S.quiz.list[S.quiz.i].answer), wrong=async()=>(await right())==='A'?'B':'A';
     const score=()=>p.locator('.tile.ok b').first().innerText();
 
-    await p.goto('http://site.test/'); Q=await p.evaluate(()=>SAMPLE); await page('login');
+    await p.goto('http://site.test/'); Q=await p.evaluate(()=>SAMPLE);
+    // The demo questions have no pictures, so give each one a wide test picture.
+    Q.forEach(q=>q.image='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="#ccc"/></svg>'));
+     await page('login');
     await p.fill('#sid','test001'); await p.fill('#spw','not-a-real-password'); await p.click('#go'); await p.waitForSelector('#start'); await page('home');
 
     // Exercise: 5 questions, 3 right and 2 wrong
     await p.click('[data-n="5"]'); await p.click('#start');
-    for(let i=0;i<5;i++){ await p.click(`[data-opt=${i<3?await right():await wrong()}]`); if(!i)await page('exercise'); await p.click('#next'); }
+    for(let i=0;i<5;i++){ await p.click(`[data-opt=${i<3?await right():await wrong()}]`); if(!i){ await page('exercise'); const im=await p.locator('.qimg').evaluate(async e=>{await e.decode(); return e.getBoundingClientRect().width}); check('題目圖片顯示正常',im>0&&im<=390,im+'px'); } await p.click('#next'); }
     check('Exercise 分數 3/5',(await score()).replace(/\s/g,'')==='3/5',await score()); await page('exercise-result');
 
     // Quiz: 5 questions, 2 right, 2 wrong, 1 unanswered
@@ -56,9 +59,8 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
       typeset(e); if(e.querySelector('.katex-error'))return true;
       e.querySelectorAll('.katex').forEach(x=>x.remove()); return /\$(?!\d)|\\[a-z]+/i.test(e.textContent);   // $ before a digit is money, e.g. $46 000
     }).map(q=>q.id));
-    check(`數學符號（全部 ${Q.length} 題）`,!bad.length,bad.join(', '));
-    const noImg=Q.filter(q=>q.image&&!/^(https?:|data:|\/)/.test(q.image)&&!fs.existsSync(path.join(root,'images',q.image))).map(q=>q.id);
-    check('題目圖片齊全',!noImg.length,noImg.join(', '));
+    check(`數學符號（${Q.length} 題示範題）`,!bad.length,bad.join(', '));
+    console.log('未測試：真實題目圖片（題庫喺後台，要用測試帳號登入睇）');
     check('冇 JavaScript 錯誤',!errs.length,errs.join(' | '));
   } finally { await browser.close(); }
   console.log(`\n${failed?failed+' 項失敗':'全部通過'}。截圖：${out}`); process.exitCode=failed?1:0;
