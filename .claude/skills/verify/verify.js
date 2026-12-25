@@ -10,15 +10,18 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
   const browser=await chromium.launch();
   try{
     const ctx=await browser.newContext({viewport:{width:390,height:844}}), p=await ctx.newPage(); p.setDefaultTimeout(10000);
-    const errs=[], att=[]; let Q=[];
+    const errs=[], att=[], imgCalls=[], pub=[]; let Q=[];
+    const PIC='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="#ccc"/></svg>');
     p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
     await ctx.route('**/*',r=>{
+      if(r.request().url().includes('/images/')) pub.push(r.request().url());
       const u=new URL(r.request().url()), k=u.pathname.split(`/KaTeX/${ver}/`)[1];
       if(k) return r.fulfill({path:path.join(out,'package/dist',k),headers:{'access-control-allow-origin':'*'}});
       if(u.hostname==='script.google.com'){
         const d=JSON.parse(r.request().postData()); let o={ok:true};
         if(d.action==='login') o={token:'mock',student:{id:'test001',name:'測試學生',cls:'TEST',role:'student'}};
-        if(d.action==='bootstrap') o={questions:Q,attempts:att};
+        if(d.action==='bootstrap') o={imgv:1,questions:Q,attempts:att};
+        if(d.action==='images'){ imgCalls.push(d.qids); o=imgCalls.length===1?{error:'test failure'}:{images:Object.fromEntries(d.qids.map(id=>[id,PIC]))}; }   // the first request fails on purpose
         if(d.action==='hwList') o={assignments:[]};
         if(d.action==='answer') att.push({qid:d.qid,chosen:d.chosen,correct:d.correct,ts:Date.now()});
         if(d.action==='answers') d.items.forEach(i=>att.push({...i,correct:Q.find(q=>q.id===i.qid).answer===i.chosen,ts:Date.now()}));
@@ -34,13 +37,13 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
     const score=()=>p.locator('.tile.ok b').first().innerText();
 
     await p.goto('http://site.test/'); Q=await p.evaluate(()=>SAMPLE);
-    // The demo questions have no pictures, so give each one a wide test picture.
-    Q.forEach(q=>q.image='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="#ccc"/></svg>'));
-     await page('login');
+    Q.forEach(q=>q.image=q.id+'.png');   // the demo questions have no pictures; the mock backend sends a wide test picture for each
+    await page('login');
     await p.fill('#sid','test001'); await p.fill('#spw','not-a-real-password'); await p.click('#go'); await p.waitForSelector('#start'); await page('home');
 
     // Exercise: 5 questions, 3 right and 2 wrong
     await p.click('[data-n="5"]'); await p.click('#start');
+    await p.click('[data-qir]'); await p.waitForSelector('img.qimg'); check('圖片載入失敗後可以再試',true);
     for(let i=0;i<5;i++){ await p.click(`[data-opt=${i<3?await right():await wrong()}]`); if(!i){ await page('exercise'); const im=await p.locator('.qimg').evaluate(async e=>{await e.decode(); return e.getBoundingClientRect().width}); check('題目圖片顯示正常',im>0&&im<=390,im+'px'); } await p.click('#next'); }
     check('Exercise 分數 3/5',(await score()).replace(/\s/g,'')==='3/5',await score()); await page('exercise-result');
 
@@ -61,6 +64,7 @@ let failed=0; const check=(n,ok,x='')=>{ if(!ok)failed++; console.log(ok?'PASS':
     }).map(q=>q.id));
     check(`數學符號（${Q.length} 題示範題）`,!bad.length,bad.join(', '));
     console.log('未測試：真實題目圖片（題庫喺後台，要用測試帳號登入睇）');
+    check('圖片登入後先由後台攞，冇用公開資料夾',imgCalls.length>1&&!pub.length&&imgCalls.every(q=>q.length<=10&&q.length===new Set(q).size),`${imgCalls.length} 次`);
     check('冇 JavaScript 錯誤',!errs.length,errs.join(' | '));
   } finally { await browser.close(); }
   console.log(`\n${failed?failed+' 項失敗':'全部通過'}。截圖：${out}`); process.exitCode=failed?1:0;
