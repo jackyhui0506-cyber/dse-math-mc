@@ -291,7 +291,8 @@ const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">"
 const rich = s => esc(s).replace(/\n/g,"<br>");
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]} return a };
-const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state; replaced at every sign-in so one teacher never sees data loaded for another
+const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
+function ownT(){ const u=S.user&&S.user.id; if(u&&S.T.uid!==u){ S.T=newT(); S.T.uid=u; } return S.T; }   // another person signed in: drop the previous teacher's data. The same teacher keeps an unsaved form.
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
   Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), sort:"order", expLang:null, err:"" };
 const HWT={
@@ -463,7 +464,7 @@ function matching(){
 }
 
 /* ============ views ============ */
-function render(keep){
+function render(keep){ ownT();
   document.documentElement.dataset.theme=S.theme;
   $("#appTitle").textContent = S.lang==="zh"?"DSE 數學選擇題練習":"DSE Math MC Practice";
   $("#langBtn").textContent=t("lang"); $("#themeBtn").textContent=S.theme==="dark"?t("day"):t("night");
@@ -759,12 +760,14 @@ function vMB(){
 }
 
 /* ============ Teacher dashboard ============ */
-function afterLogin(){ S.T=newT(); if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
+function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
 /* The backend decides which classes a teacher may see. "teacher" returns scope:{all,classes}; an older backend returns none, and then nothing is limited here. */
 const scopeOf=()=>{const c=S.T.data?.scope; return c&&!c.all?c:null};
 const tErr=e=>e.message==="SCOPE"?hT("scopeNo"):e.message;
-async function loadTeacher(){ const T=S.T; T.loading=true; T.err=""; render(true);
-  try{ T.data=await api("teacher",{cls:T.cls}); }catch(e){ T.err=e.message==="FORBIDDEN"?"Teacher access only":tErr(e); if(e.message==="SCOPE"){T.cls="";T.data=null} }
+async function loadTeacher(){ const T=ownT(); T.loading=true; T.err=""; render(true);
+  try{ T.data=await api("teacher",{cls:T.cls}); const k=JSON.stringify(T.data.scope);
+    if("sk" in T&&T.sk!==k) Object.assign(T,{tab:"overview",detail:null,hw:null,hwRes:null,groups:null,gStu:[],grpForm:null});   // classes changed: fetch everything else again
+    T.sk=k; }catch(e){ T.err=e.message==="FORBIDDEN"?"Teacher access only":tErr(e); if(e.message==="SCOPE"){T.cls="";T.data=null} }
   T.loading=false; if(S.T===T&&S.view==="teacher")render(true); }
 async function loadStudent(sid){ const T=S.T; T.detail={id:sid,loading:true}; render(true); let d;
   try{ d=await api("teacherStudent",{sid}); }catch(e){ d={id:sid,err:tErr(e)}; } T.detail=d; if(S.T===T&&S.view==="teacher")render(true); }
