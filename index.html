@@ -336,7 +336,7 @@ const rich = (s,big) => esc(tidyMath(s,big)).replace(/\n/g,"<br>");
 const richOpt = s => rich(String(s??"").replace(/^-(?=\d)/,"−"),true);
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]} return a };
-const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
+const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwUsed:{},hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
 function ownT(){ const u=S.user&&S.user.id; if(u&&S.T.uid!==u){ S.T=newT(); S.T.uid=u; } return S.T; }   // another person signed in: drop the previous teacher's data. The same teacher keeps an unsaved form.
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null,
   Q:[], att:[], A:{}, hw:[], rm:{}, selLU:new Set(), selYear:new Set(), pool:"all", sec:"all", order:"rnd", n:10, quiz:null, mode:"ex", timeMode:"default", customMin:30, help:{}, T:newT(), imgv:false, img:{}, imgTop:[], imgQ:[], imgNow:[], imgBad:new Set(), imgFail:new Set(), imgOff:false, imgRun:0, sort:"order", expLang:null, err:"" };
@@ -353,7 +353,7 @@ const HWT={
   hwAvoid:n=>`避開已派發給所選班別／組別的題目（目前排除 ${n} 題）`,hwUsedTag:"已派發過",hwShort:(a,b)=>`符合條件的新題只有 ${a} 題，少於 ${b} 題`,
   weakT:"答得差的題目",weakNone:"暫時未有答對率低於 60% 的題目",weakWho:"答錯：",weakDist:"選項分佈",weakNew:"用這些題目建立新練習",weakNote:"答對率低於 60%（以每位學生最新一次作答計）",weakCorrect:"正確",
   hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}${late?" · "+late:""}\n\n確定派發？`,
-  scopeN:c=>`只顯示和統計你任教班別的學生：${c}`,scopeNone:"你的帳戶未設定任教班別，所以暫時看不到學生資料。請聯絡平台管理員。",scopeNo:"這不是你任教的班別或學生，不能查看或更改。",scopeGrp:"這個組別有學生已不是你任教，不能再派發練習。請建立新組別。",scopeAllMine:"全部任教班別",
+  scopeN:c=>`只顯示和統計你任教班別的學生：${c}`,scopeNone:"你的帳戶未設定任教班別，所以暫時看不到學生資料。請聯絡平台管理員。",scopeNo:"這不是你任教的班別或學生，不能查看或更改。",hwOwn:"這份練習不是你發佈的，不能查看。",scopeGrp:"這個組別有學生已不是你任教，不能再派發練習。請建立新組別。",scopeAllMine:"全部任教班別",
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
  en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
@@ -368,7 +368,7 @@ const HWT={
   hwAvoid:n=>`Skip questions already assigned to the chosen classes/groups (${n} excluded)`,hwUsedTag:"Already assigned",hwShort:(a,b)=>`Only ${a} new matching questions, fewer than ${b}`,
   weakT:"Weak questions",weakNone:"No question is below 60% correct yet",weakWho:"Wrong: ",weakDist:"Answer spread",weakNew:"Create a new assignment from these",weakNote:"Correct rate below 60% (latest answer per student)",weakCorrect:"correct",
   hwWeakSuffix:" — review",hwHardTitle:"Hardest questions — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}${late?" · "+late:""}\n\nProceed?`,
-  scopeN:c=>`Showing and counting only students in the classes you teach: ${c}`,scopeNone:"No classes are set for your account yet, so no student data is shown. Please contact the platform administrator.",scopeNo:"This is not a class or student you teach, so you cannot view or change it.",scopeGrp:"This group has students you no longer teach, so it cannot be given new work. Please create a new group.",scopeAllMine:"All my classes",
+  scopeN:c=>`Showing and counting only students in the classes you teach: ${c}`,scopeNone:"No classes are set for your account yet, so no student data is shown. Please contact the platform administrator.",scopeNo:"This is not a class or student you teach, so you cannot view or change it.",hwOwn:"You did not create this assignment, so you cannot view it.",scopeGrp:"This group has students you no longer teach, so it cannot be given new work. Please create a new group.",scopeAllMine:"All my classes",
   grpNew:"+ New group",grpName:"Group name",grpMem:n=>`Members (${n})`,grpEmpty:"No groups yet. Groups are private to you and can mix students from different classes.",grpPick:"Filter by class (then “Select all” adds the whole class)",grpSearchPh:"Search name or ID",grpSave:"Save group",grpDel:"Delete this group? Assignments already sent will no longer include its students.",grpNeedName:"Please enter a group name",grpTargets:"Send to: classes",grpGroupsL:"My groups",grpOnly:"(group)",grpUnknown:"(another teacher's group)",grpAll:"Select all",grpNone:"Clear",grpShown:n=>`${n} shown`,
   rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save."}};
 const hT=(k,...a)=>{ const v=HWT[S.lang][k]; return typeof v==="function"?v(...a):v };
@@ -895,7 +895,7 @@ function vMB(){
 function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
 /* The backend decides which classes a teacher may see. "teacher" returns scope:{all,classes}; an older backend returns none, and then nothing is limited here. */
 const scopeOf=()=>{const c=S.T.data?.scope; return c&&!c.all?c:null};
-const tErr=e=>({SCOPE:hT("scopeNo"),GROUPSCOPE:hT("scopeGrp")})[e.message]||e.message;
+const tErr=e=>({SCOPE:hT("scopeNo"),HWOWN:hT("hwOwn"),GROUPSCOPE:hT("scopeGrp")})[e.message]||e.message;
 async function loadTeacher(){ const T=ownT(); T.loading=true; T.err=""; render(true);
   try{ T.data=await api("teacher",{cls:T.cls}); const k=JSON.stringify(T.data.scope);
     if("sk" in T&&T.sk!==k) Object.assign(T,{tab:"overview",detail:null,hw:null,hwRes:null,groups:null,gStu:[],grpForm:null});   // classes changed: fetch everything else again
@@ -1178,10 +1178,10 @@ function mbRemove(qid){
 }
 async function loadHwList(){
   const T=S.T; T.hwLoading=true; render(true);
-  try{ T.hw=(await api("tHwList")).assignments||[]; }catch(e){ T.hw=[]; toast(tErr(e)); }
+  try{ const j=await api("tHwList"); T.hw=j.assignments||[]; T.hwUsed=j.used||{}; }catch(e){ T.hw=[]; toast(tErr(e)); }
   T.hwLoading=false; if(S.T===T&&S.view==="teacher")render(true);
 }
-function hwUsed(f){ const u=new Set(); (S.T.hw||[]).forEach(a=>{ if(a.id!==f.id&&a.classes.some(c=>f.classes.has(c))) a.qids.forEach(q=>u.add(q)); }); return u; }
+function hwUsed(f){ const u=new Set(); (S.T.hw||[]).forEach(a=>{ if(a.id!==f.id&&a.classes.some(c=>f.classes.has(c))) a.qids.forEach(q=>u.add(q)); }); f.classes.forEach(c=>(S.T.hwUsed[c]||[]).forEach(q=>u.add(q))); return u; }   // T.hwUsed: given by other teachers, whose assignments are not listed
 function hwPool(f,all){ const u=(f.avoid&&!all)?hwUsed(f):null; return S.Q.filter(q=>(!f.topics.size||topicsOf(q).some(x=>f.topics.has(x)))&&(!f.years.size||f.years.has(q.year))&&inSec(q,f.sec||"all")&&!(u&&u.has(q.id))); }
 function newHwForm(a){
   const now=Date.now(), dueDef=new Date(now+7*864e5); dueDef.setHours(23,59,0,0);
@@ -1191,12 +1191,12 @@ function newHwForm(a){
 function vHw(){
   const T=S.T; if(T.hwRes) return vHwRes(); if(T.hwForm) return vHwForm();
   if(T.hwLoading||!T.hw) return `<div class="card mut">${t("loading")}</div>`;
-  const list=T.hwMine&&S.user?T.hw.filter(a=>!a.by||a.by===S.user.id):T.hw;
+  const all=!scopeOf(), list=!S.user||all&&!T.hwMine?T.hw:T.hw.filter(a=>a.by===S.user.id||all&&!a.by);   // only TeachClasses = * lists other teachers' assignments, also while an earlier backend still sends them
   const btn=(a,k,l)=>`<button class="btn soft" data-${k}="${esc(a.id)}" style="padding:5px 12px;font-size:13px">${hT(l)}</button>`;
   const rows=list.map(a=>{ const mine=!a.by||!S.user||a.by===S.user.id;
     return `<tr><td><b>${esc(a.title)}</b></td><td>${a.classes.map(tgtName).join(", ")}</td><td>${a.qids.length}</td><td>${a.limit?a.limit+" "+t("minUnit"):hT("noLimit")}</td><td>${esc(a.byName||a.by||"–")}</td><td>${fdtShort(a.start)}</td><td>${fdtShort(a.due)}</td>
     <td>${a.submitted}/${a.eligible}</td><td>${a.avg==null?"–":a.avg+"%"}</td><td style="white-space:nowrap">${btn(a,"hwres","hwRes")} ${mine?btn(a,"hwe","hwEdit")+" ":""}${btn(a,"hwdup","hwDup")}${mine?" "+btn(a,"hwx","hwDel"):""}</td></tr>`}).join("");
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${t("tabHw")}</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="hwMine" ${T.hwMine?"checked":""}> ${hT("hwMineOnly")}</label><button class="btn" id="hwNew">${hT("newHw")}</button></div></div>
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${t("tabHw")}</h3><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${all?`<label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="hwMine" ${T.hwMine?"checked":""}> ${hT("hwMineOnly")}</label>`:""}<button class="btn" id="hwNew">${hT("newHw")}</button></div></div>
    ${list.length?`<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>${hT("hwName")}</th><th>${t("cClass")}</th><th>${hT("hwCQ")}</th><th>${hT("hwCLimit")}</th><th>${hT("hwBy")}</th><th>${hT("hwCStart")}</th><th>${hT("hwCDue")}</th><th>${hT("hwCDone")}</th><th>${hT("hwCAvg")}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
      :`<div class="mut" style="padding:12px 0">${hT("hwEmpty")}</div>`}</div>`;
 }
