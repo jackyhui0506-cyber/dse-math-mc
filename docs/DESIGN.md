@@ -1,34 +1,36 @@
 # 設計說明
 
-最後更新：2026-12-25。本文包括系統架構和介面設計（**假設**：Jacky 未指定範圍，因此兩者都寫）。
+最後更新：2026-12-28。本文包括系統架構和介面設計（**假設**：Jacky 未指定範圍，因此兩者都寫）。
 
-前端內容已對照 `index.html`，後台內容已對照私人儲存庫內的 `Code.gs`。
+前端內容已對照 `index.html`，後台內容已對照私人儲存庫 `main` 的 `Code.gs`。正式後台由管理員另行部署，版本可能較舊。
 
 ## 1. 系統架構
 
 ```
 學生／老師的瀏覽器
-  index.html（GitHub Pages）+ images/
+  index.html（GitHub Pages）
         │  HTTPS POST，JSON
         ▼
 Google Apps Script Web App（Code.gs）
         │
         ▼
-Google Sheet（帳戶、題庫、作答、功課）
+Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片）
 ```
 
 | 部分 | 技術 | 位置 |
 |---|---|---|
 | 前端 | 單一 HTML 檔，原生 JavaScript，沒有建置步驟 | 本儲存庫 `index.html` |
-| 題目圖片 | PNG | 本儲存庫 `images/` |
+| 題目圖片 | PNG | 登入後由後台從私人 Drive 資料夾提供 |
 | 數學符號 | KaTeX 0.16.9，由 cdnjs 載入 | 外部 CDN |
 | 後台 | Google Apps Script | 私人儲存庫 `Code.gs` |
 | 資料 | Google Sheet | 只有管理員可開啟 |
 
 ### 為何這樣設計
 
-- **單一 HTML 檔**：毋須安裝工具，老師可直接上載更新。代價是檔案較大（約 1.8 MB），多人同時修改容易有衝突。
+- **單一 HTML 檔**：毋須安裝工具，老師可直接上載更新。代價是多人同時修改容易有衝突。
 - **Apps Script 和 Google Sheet**：毋須另設伺服器，資料容易查看。代價是速度和同時使用量受 Google 配額限制。
+
+- **題庫不放在網頁內**：網頁是公開的，題目須登入後由後台提供。`SAMPLE` 只可放自擬示範題。
 
 ## 2. 前端結構
 
@@ -47,12 +49,18 @@ Google Sheet（帳戶、題庫、作答、功課）
 | 類別 | action |
 |---|---|
 | 帳戶 | `login`、`changePassword` |
-| 學生 | `bootstrap`、`answer`、`answers`、`mbRemove`、`hwList` |
+| 學生 | `bootstrap`、`answer`、`answers`、`mbRemove`、`images`、`hwList`、`hwStart`、`hwSubmit` |
 | 老師：學生資料 | `teacher`、`teacherStudent`、`tResetPw` |
 | 老師：功課 | `tHwList`、`tHwSave`、`tHwDelete`、`tHwResult` |
 | 老師：組別 | `tGroupList`、`tGroupSave`、`tGroupDelete` |
 
-前端會特別處理的錯誤：`AUTH`（登入過期）、`ONCE`（只可提交一次）、`FORBIDDEN`、`BADOLD`、`SHORT`。
+主要錯誤代碼：
+
+| 類別 | 代碼 |
+|---|---|
+| 登入和密碼 | `AUTH`、`MUSTCHANGE`、`BADOLD`、`SHORT`、`SAME`、`COMMON` |
+| 權限 | `FORBIDDEN`、`SCOPE`、`GROUPSCOPE`、`HWOWN` |
+| 功課 | `ONCE`、`HWLATE`、`HWNOTOPEN`、`HWNONE`、`HWNOSTART`、`HWOLD` |
 
 新增 action 時，後台、前端和 `demoApi` 要同時更新。
 
@@ -63,13 +71,14 @@ Google Sheet 分頁：
 | 分頁 | 內容 |
 |---|---|
 | Questions | 題目、選項、答案、解釋和課題 |
-| Students | 帳戶、班別和角色 |
+| Students | 帳戶、班別和角色；`TeachClasses` 是老師任教班別，`MustChange` 表示須更改密碼 |
 | Attempts | 每次作答 |
-| Assignments | 老師派發的功課 |
+| Assignments | 老師派發的功課；`LateStart` 表示截止後可否開始 |
+| HwSessions | 每次開始和提交功課的時間 |
 | MBRemoved | 學生自行移除的錯題 |
 | Groups | 老師自訂的組別 |
 
-瀏覽器的 `localStorage` 會保存登入狀態、語言、主題、未完成的測驗，以及未上載的作答。
+瀏覽器的 `localStorage` 會保存登入狀態、語言、主題、未完成的測驗，以及未上載的作答。題目圖片只存在記憶體。
 
 ## 5. 主要流程
 
@@ -92,7 +101,15 @@ Google Sheet 分頁：
 
 ### 功課
 
-老師選擇對象和題目，學生作答後以 `hw:<功課編號>` 標記提交。每份功課有獨立草稿。派發對象可以是班別或組別。
+1. 老師選擇班別或自己的組別，再選題目和時限。
+2. 學生按「開始」時，`hwStart` 由後台記錄開始時間、計算完結時間並傳回題目，但不包括答案。
+3. 草稿保留在裝置上，每份功課獨立。換裝置後，開始時間和限時不變。
+4. `hwSubmit` 交卷後，由後台計分並傳回答案和解釋。重複傳送同一次提交不會重複記錄。
+5. 作答以 `hw:<功課編號>` 標記存入 Attempts，成績以第一次提交為準。
+
+### 老師權限
+
+`TeachClasses` 填寫任教班別，以逗號分隔；`*` 代表全部，空白代表沒有。後台在每次請求時讀取，前端只負責顯示。功課只有發佈者和 `*` 帳戶可見。
 
 ## 6. 介面設計
 
@@ -133,17 +150,18 @@ Google Sheet 分頁：
 
 ## 7. 修改和發佈
 
-1. 在分支修改，不直接修改 `main`。
+1. 在新分支修改，不直接推送到 `main`。
 2. 按[驗證步驟](../.claude/skills/verify/SKILL.md)檢查。只使用虛構學生和模擬後台。
-3. 經 pull request 合併到 `main`，由 GitHub Pages 發佈。
-4. 後台有改動時，在 Apps Script 編輯現有部署並選「新版本」，保持網址不變。
-5. 前後台都有改動時，先部署兼容舊前端的後台，再發佈前端。
+3. 向 `main` 開 pull request，描述須列出改動摘要、影響檔案、自測方式和已知假設。
+4. 由 Antigravity 審查。收到 `[CHANGES_REQUESTED]` 時先修正所有 `Blocker`，推送到同一分支並留言說明；`Nit` 屬可選。
+5. 收到 `[LGTM]` 後，由 Jacky 決定合併。合併後由 GitHub Pages 發佈。
+6. 後台有改動時，在 Apps Script 編輯現有部署並選「新版本」，保持網址不變。
+7. 前後台都有改動時，須在 pull request 寫明發佈次序，並確保過渡期間新舊版本可以同時運作。
 
 ## 8. 待設計項目
 
 帳戶和保安方面的項目記錄在私人儲存庫。
 
-- 功課逾期規則
 - 畢業學生資料刪除
 - 公開試答對率的資料來源和匯入方法（Questions 分頁的 `DSE_pct_correct` 欄，前端欄位為 `pct`）
 - 解說影片的欄位、存放位置和載入方式
