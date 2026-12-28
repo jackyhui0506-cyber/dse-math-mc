@@ -143,6 +143,18 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .err{color:var(--bad);font-weight:600;min-height:22px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1b2140;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9}
 .demo{background:#fff6d6;color:#7a5b00;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+/* phones: main action stays in reach, timer stays in view, mistake rows use the full width */
+@media(max-width:820px){
+main:has(#start),main:has(#next){padding-bottom:96px}
+#start,#next{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 32px);margin:0!important;z-index:19;box-shadow:0 4px 16px #0004}
+#start:disabled{opacity:1;background:var(--na);color:var(--mut)}
+.obbar:not([hidden])~main:has(#start),.obbar:not([hidden])~main:has(#next){padding-bottom:200px}
+.obbar:not([hidden])~main #start,.obbar:not([hidden])~main #next{bottom:100px}
+.timed{position:sticky;top:0;z-index:18}
+.timed .qbar{padding:10px 14px;gap:8px 12px;margin-bottom:8px}
+.timed .confirm{margin-bottom:8px}
+}
+@media(max-width:560px){.mbq{flex-wrap:wrap;gap:8px}.mbq>div:first-child{flex:1 1 100%!important}}
 </style>
 </head>
 <body>
@@ -796,11 +808,11 @@ function vTimed(){
   const fl=!!(Z.flags&&Z.flags[Z.i]);
   const nav=Z.list.map((_,i)=>`<button data-go="${i}" class="${Z.ans[i]?"ans":""} ${i===Z.i?"cur":""} ${Z.flags&&Z.flags[i]?"flag":""}">${i+1}</button>`).join("");
   const opts=optHtml(q,L=>({cls:Z.ans[Z.i]===L?"pick":"",mark:"",dis:false}));
-  return `<div class="card qbar"><b>${t("qOf",Z.i+1,n)}</b><span class="timer ${!Z.untimed&&left<=60?"low":""}" id="timer">${Z.untimed?"∞":fmt(left)}</span>
+  return `<div class="timed"><div class="card qbar"><b>${t("qOf",Z.i+1,n)}</b><span class="timer ${!Z.untimed&&left<=60?"low":""}" id="timer">${Z.untimed?"∞":fmt(left)}</span>
     <span class="mut small">${t("answeredN",na,n)}</span><span style="flex:1"></span>
     <a href="#" id="chg" style="color:var(--pri);font-weight:600;font-size:14px;text-decoration:none">${t("quit")}</a>
     <button class="btn" id="submit" style="padding:9px 20px">${t("submit")}</button></div>
-  ${Z.confirm?`<div class="confirm"><b>${t("confirmQ",n-na)}</b><button class="btn" id="yes" style="padding:8px 18px">${t("yesSubmit")}</button><button class="btn soft" id="keep" style="padding:8px 18px">${t("keep")}</button></div>`:""}
+  ${Z.confirm?`<div class="confirm"><b>${t("confirmQ",n-na)}</b><button class="btn" id="yes" style="padding:8px 18px">${t("yesSubmit")}</button><button class="btn soft" id="keep" style="padding:8px 18px">${t("keep")}</button></div>`:""}</div>
   <div class="qgrid"><div class="card"><span style="float:right;display:flex;gap:6px"><button class="btn ${fl?"":"soft"}" id="flagBtn" style="padding:6px 12px;font-size:13px">${fl?t("unflagQ"):t("flagQ")}</button><button class="btn soft" data-board style="padding:6px 12px;font-size:13px">${hT("bdOpen")}</button></span><span class="tag">${esc(srcTag(q))} · ${esc(topicTag(q))}</span>
     <div class="qtext">${rich(q.q,true)}</div>${qImg(q)}${opts}
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn soft" id="prev" ${Z.i?"":"disabled"}>${t("prev")}</button><button class="btn soft" id="nextT" ${Z.i<n-1?"":"disabled"}>${t("next")}</button></div></div>
@@ -880,7 +892,7 @@ function vMB(){
     const chip=st==="due"?`<span class="pillst" style="background:var(--bad-soft);color:var(--bad)">${t("dueNow")}</span>`
       :st==="up"?`<span class="pillst" style="background:var(--na);color:var(--mut)">${t("inDays",days)}</span>`:`<span class="pillst" style="background:var(--ok-soft);color:var(--ok)">🎓</span>`;
     const prog=st==="grad"?"":`<span class="mut small" title="${r.c}/${GRAD}">${"●".repeat(r.c)}${"○".repeat(GRAD-r.c)}</span>`;
-    return `<div class="mbrow"><div style="flex:1;min-width:0"><div class="small mut">${esc(srcTag(q))} · ${esc(topicTag(q))}</div><div style="overflow-wrap:anywhere">${snip(q.q)}</div></div>${prog}${chip}
+    return `<div class="mbrow mbq"><div style="flex:1;min-width:0"><div class="small mut">${esc(srcTag(q))} · ${esc(topicTag(q))}</div><div style="overflow-wrap:anywhere">${snip(q.q)}</div></div>${prog}${chip}
       <button class="btn soft" data-mbq="${esc(q.id)}" style="padding:6px 14px;font-size:13px">${t("practise")}</button>${st==="grad"?"":`<button class="btn soft" data-mbrm="${esc(q.id)}" style="padding:6px 12px;font-size:13px">${hT("remove")}</button>`}</div>`; };
   const sec=(title,arr,st)=>arr.length?`<div class="card"><h3>${title} (${arr.length})</h3>${arr.map(q=>row(q,st)).join("")}</div>`:"";
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>${t("mbT")}</h2><a href="#" id="homeMB" style="color:var(--pri);font-weight:600;text-decoration:none">${t("back")}</a></div>
@@ -1060,7 +1072,7 @@ function bind(){
     on("#redo",redoWrong);
   }
   if(S.view==="quiz"&&S.quiz.mode!=="quiz"){
-    on("[data-opt]",e=>choose(e.dataset.opt)); on("[data-el]",e=>{S.expLang=e.dataset.el;render()});
+    on("[data-opt]",e=>choose(e.dataset.opt)); on("[data-el]",e=>{S.expLang=e.dataset.el;render(true)});
     on("#next",()=>{const Z=S.quiz; Z.i++; Z.pick=null; Z.srs=null; if(Z.i>=Z.list.length)S.view="done"; render()});
     on("#chg",()=>{S.view="home";render()});
   }
@@ -1090,6 +1102,7 @@ function choose(L){
   const prev=S.A[q.id]?{...S.A[q.id]}:null; obSend("answer",{qid:q.id,chosen:L,correct:ok}); Z.pick=L; Z.res.push(ok);
   S.att.push({qid:q.id,chosen:L,correct:ok,ts:Date.now()}); buildAttempts(); Z.srs=srsMsg(prev,S.A[q.id],ok);
   render();
+  if(window.matchMedia("(max-width:820px)").matches) $("#app .exp")?.scrollIntoView({block:"start"});
 }
 function logout(){ loginPw=""; imgReset(false); S.user=null;S.token=null;S.view="login";store.set("sess","");render(); }
 $("#langBtn").onclick=()=>{S.lang=S.lang==="zh"?"en":"zh";store.set("lang",S.lang);S.expLang=null;render()};
