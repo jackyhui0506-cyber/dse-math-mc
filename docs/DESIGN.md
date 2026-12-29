@@ -1,6 +1,6 @@
 # 設計說明
 
-最後更新：2026-12-28。本文包括系統架構和介面設計（**假設**：Jacky 未指定範圍，因此兩者都寫）。
+最後更新：2026-12-29。本文包括系統架構和介面設計（**假設**：Jacky 未指定範圍，因此兩者都寫）。
 
 前端內容已對照 `index.html`，後台內容已對照私人儲存庫 `main` 的 `Code.gs`。正式後台由管理員另行部署，版本可能較舊。
 
@@ -21,7 +21,7 @@ Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片
 |---|---|---|
 | 前端 | 單一 HTML 檔，原生 JavaScript，沒有建置步驟 | 本儲存庫 `index.html` |
 | 題目圖片 | PNG | 後台的私人 Drive 資料夾；後備為本儲存庫 `images/` |
-| 數學符號 | KaTeX 0.16.9，由 cdnjs 載入 | 外部 CDN |
+| 數學符號 | KaTeX 0.16.9，由 cdnjs 載入，以 SRI（`integrity`）核對內容 | 外部 CDN |
 | 後台 | Google Apps Script | 私人儲存庫 `Code.gs` |
 | 資料 | Google Sheet | 只有管理員可開啟 |
 
@@ -42,6 +42,10 @@ Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片
 
 畫面：`login`、`setpw`（強制更改密碼）、`home`、`quiz`、`done`、`qresult`、`progress`、`mb`（錯題簿）、`teacher`。
 
+**外部資源**：`<head>` 的 Content-Security-Policy 只准許連接 Apps Script 和載入 cdnjs 上的 KaTeX 0.16.9；圖片則准許任何 HTTPS 網址，因為題庫可填圖片網址。更新 KaTeX 版本時，要同時更改網址、`integrity` 和 CSP；加入影片或其他外部服務時，也要在 CSP 加上網域，否則瀏覽器會攔截。
+
+**CSV 匯出**：所有儲存格經 `csvCell()` 處理。可能被 Excel 當作公式的文字，前面會加上單引號；普通數字（包括負數）不變。
+
 ## 3. 後台介面
 
 請求內容為 `{action, token, ...資料}`。出錯時回傳 `{error}`。
@@ -58,9 +62,11 @@ Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片
 
 | 類別 | 代碼 |
 |---|---|
-| 登入和密碼 | `AUTH`、`MUSTCHANGE`、`BADOLD`、`SHORT`、`SAME`、`COMMON` |
+| 登入和密碼 | `AUTH`、`BAD`、`TOOMANY`、`MUSTCHANGE`、`BADOLD`、`SHORT`、`SAME`、`COMMON` |
 | 權限 | `FORBIDDEN`、`SCOPE`、`GROUPSCOPE`、`HWOWN` |
 | 功課 | `ONCE`、`HWLATE`、`HWNOTOPEN`、`HWNONE`、`HWNOSTART`、`HWOLD` |
+
+`TOOMANY` 表示同一學號登入失敗次數過多，須稍後再試；期間即使密碼正確也會拒絕。老師重設該學生的密碼後可立即登入。示範模式沒有密碼，不會出現此錯誤。
 
 新增 action 時，後台、前端和 `demoApi` 要同時更新。
 
