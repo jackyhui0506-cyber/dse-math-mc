@@ -133,7 +133,7 @@ h2{margin:0 0 4px;font-size:28px}h3{margin:0;font-size:17px}
 .aim{border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14.5px;overflow-wrap:anywhere}
 .aim.me{background:var(--pri);color:#fff;margin-left:30px}.aim.bot{background:var(--card);margin-right:10px}
 .aiin{flex:1;min-width:0;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
-.tbl-wrap{overflow:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.frm{border:0;margin:0;padding:0;min-width:0}.tbl-wrap{overflow:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th{text-align:left;color:var(--mut);font-size:12px;padding:8px;cursor:pointer;white-space:nowrap;user-select:none}
 .tbl td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}.tbl tr.click{cursor:pointer}.tbl tr.click:hover{background:var(--pri-soft)}
 .sel{padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
@@ -369,7 +369,7 @@ const HWT={
   hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}${late?" · "+late:""}\n\n確定派發？`,
   scopeN:c=>`只顯示和統計你任教班別的學生：${c}`,scopeNone:"你的帳戶未設定任教班別，所以暫時看不到學生資料。請聯絡平台管理員。",scopeNo:"這不是你任教的班別或學生，不能查看或更改。",hwOwn:"這份練習不是你發佈的，不能查看。",scopeGrp:"這個組別有學生已不是你任教，不能再派發練習。請建立新組別。",scopeAllMine:"全部任教班別",
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
-  rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。"},
+  rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。",lockNote:"已有學生開始這份練習，所以題目已鎖定，以免影響成績。仍可更改名稱、對象、時間和其他設定。如要換題，請返回列表按「複製」建立新練習。",hwGone:"這份練習已被刪除，未能儲存。",hwStarted:"已有學生開始這份練習，題目不能再更改，已還原為原本的題目。",saving:"儲存中…"},
  en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
   hwAgain:"One assignment could not be submitted. Your answers are kept on this device; see the note on the home page.",hwKept:"Your last answers could not be submitted. They are kept on this device: open the assignment and submit it again.",hwKeptShut:"Closed. Your answers could not be submitted and are kept on this device. Please tell your teacher.",hwPend:"Pending",hwPendN:n=>`${n} more pending`,hwBegan:n=>`"${n}" has started. Press Continue on the home page.`,hwElse:tm=>`This assignment was started at ${tm}, but this device does not have your answers.\n\nIf you were answering on another device, press Cancel and go back to it. Answers on two devices are not combined.\n\nPress OK to answer here from a blank paper. The clock does not start again.`,hwElseOld:(tm,over)=>`This assignment was started at ${tm}. The answers you could not submit before will be filled in on this device${over?" and, as time is over, submitted at once":""}.\n\nIf you have been answering on another device since, press Cancel and ${over?"submit":"continue"} there. Answers on two devices are not combined.`,hwColdEnd:"Time is up. This device has no answers, so no blank paper was submitted. Open the assignment on your first device to submit it.",
   hwNeedNet:"You need to be online to start or continue this assignment. Please check your connection and try again.",hwErrLate:"The due time has passed, so this assignment can no longer be started.",hwErrOpen:"This assignment is not open yet.",hwErrGone:"This assignment was removed or was not given to you.",hwErrOnce:"This assignment allows one attempt, and you have already started or submitted it.",hwClosed:"Closed, can no longer be started",hwRedoNote:"A redo is practice only; your first submission counts",hwWaitUp:"Your last answers are not uploaded yet. You can do it again after they are.",hwSent:"Submitted, waiting to upload",hwSentT:"Submitted",hwSentN:"Your answers are saved on this device and are being uploaded. Your score and the explanations will appear here afterwards. Please do not clear browser data.",hwLateN:"This submission will be marked late.",hwFirstN:"Your first submission counts. This one is practice only.",hwTimeGone:"The time for this assignment is over, and this device does not have your answers.\n\nIf they are on another device, press Cancel and open the assignment there to submit them.\n\nPress OK to submit a blank paper.",hwHeld:n=>`${n} question${n==1?" is":"s are"} in assignments you have not submitted. They are left out of free practice and the Mistake Book until you submit.`,hwHidden:"This question is also in another assignment you have not submitted. Its answer and explanation will show after you submit that one.",hwLateOk:"Can still be started after the due time (marked late)",hwLateTag:"late start allowed",hwLoadErr:"Could not load your teacher's assignments. Please check your connection.",retry:"Retry",obMsg:n=>`${n} submission${n==1?"":"s"} could not be uploaded. Saved on this device and will retry automatically. Please do not clear browser data.`,obDrop:"Discard",obDropQ:"Discard the answers that were not uploaded? This cannot be undone and your teacher will not see them.",obOnce:"This assignment was already submitted before, so this attempt was not counted.",obOut:"Some answers are not uploaded yet. They stay on this device and will upload next time you log in here. Log out?",hwTitle:"Assignments from your teacher",todo:"To do",overdue:"Overdue",done:(s,n)=>`Done ${s}/${n}`,startHw:"Start",redoHw:"Redo",reviewHw:"Review",hwReviewTitle:"Assignment review",hwMeta:(n,l,d)=>`${n} questions · ${l?l+" min":"No time limit"} · due ${d}`,noQ:"Questions for this assignment were not found",noLimit:"No limit",
@@ -384,7 +384,7 @@ const HWT={
   hwWeakSuffix:" — review",hwHardTitle:"Hardest questions — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}${late?" · "+late:""}\n\nProceed?`,
   scopeN:c=>`Showing and counting only students in the classes you teach: ${c}`,scopeNone:"No classes are set for your account yet, so no student data is shown. Please contact the platform administrator.",scopeNo:"This is not a class or student you teach, so you cannot view or change it.",hwOwn:"You did not create this assignment, so you cannot view it.",scopeGrp:"This group has students you no longer teach, so it cannot be given new work. Please create a new group.",scopeAllMine:"All my classes",
   grpNew:"+ New group",grpName:"Group name",grpMem:n=>`Members (${n})`,grpEmpty:"No groups yet. Groups are private to you and can mix students from different classes.",grpPick:"Filter by class (then “Select all” adds the whole class)",grpSearchPh:"Search name or ID",grpSave:"Save group",grpDel:"Delete this group? Assignments already sent will no longer include its students.",grpNeedName:"Please enter a group name",grpTargets:"Send to: classes",grpGroupsL:"My groups",grpOnly:"(group)",grpUnknown:"(another teacher's group)",grpAll:"Select all",grpNone:"Clear",grpShown:n=>`${n} shown`,
-  rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save."}};
+  rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save.",lockNote:"A student has already started this assignment, so its questions are locked to protect the results. You can still change the title, students, times and other settings. To use other questions, go back to the list and press Copy.",hwGone:"This assignment has been deleted, so it was not saved.",hwStarted:"A student has already started this assignment, so its questions can no longer be changed. The original questions are back.",saving:"Saving…"}};
 const hT=(k,...a)=>{ const v=HWT[S.lang][k]; return typeof v==="function"?v(...a):v };
 const t = (k,...a) => { const v=T[S.lang][k]; return typeof v==="function"?v(...a):v };
 const luName = lu => LU[lu][S.lang==="zh"?1:0];
@@ -494,8 +494,9 @@ function demoApi(action,d){
     if(!x.sub){ x.sub=now; x.ans={}; d.items.forEach(i=>{x.ans[i.qid]=i.chosen||""}); store.set(hsk,JSON.stringify(L)); const at=load(); qs.forEach(q=>at.push({qid:q.id,chosen:x.ans[q.id]||"",correct:x.ans[q.id]===q.answer,ts:now})); store.set(key,JSON.stringify(at));
       const H=hal(); if(!H[x.id]){ H[x.id]={n:qs.length,score:qs.filter(q=>x.ans[q.id]===q.answer).length,ts:now,ans:x.ans}; store.set(hak,JSON.stringify(H)); } }
     const o=held(); return {ok:true,ts:x.sub,late:!!a&&(x.end?x.sub>x.end+12e4||x.start>a.due:x.sub>a.due),items:qs.map(q=>({qid:q.id,chosen:x.ans[q.id]||"",correct:o.has(q.id)?null:x.ans[q.id]===q.answer})),questions:qs.map(q=>o.has(q.id)?coverQ(q,true):q)}; }
-  if(action==="tHwList") return {assignments:hl().map(a=>({...a,eligible:3,submitted:0,avg:null,byName:a.by==="teacher"?"Teacher":(a.by||"Teacher")}))};
-  if(action==="tHwSave"){ const L=hl(), o={id:d.id||"A"+Math.random().toString(36).slice(2,8),title:d.title,classes:d.classes,topics:d.topics,qids:d.qids,limit:d.limit,once:!!d.once,lateStart:d.lateStart!==false,start:d.start,due:d.due,created:Date.now(),by:S.user?S.user.id:"teacher"}; const i=L.findIndex(x=>x.id===o.id); if(i>=0){o.created=L[i].created;L[i]=o}else L.push(o); store.set(hk,JSON.stringify(L)); return {ok:true,id:o.id}; }
+  const begun=id=>!!hal()[id]||hs().some(x=>x.id===id);
+  if(action==="tHwList") return {assignments:hl().map(a=>({...a,started:begun(a.id),eligible:3,submitted:0,avg:null,byName:a.by==="teacher"?"Teacher":(a.by||"Teacher")}))};
+  if(action==="tHwSave"){ const L=hl(), o={id:d.id||"A"+Math.random().toString(36).slice(2,8),title:d.title,classes:d.classes,topics:d.topics,qids:d.qids,limit:d.limit,once:!!d.once,lateStart:d.lateStart!==false,start:d.start,due:d.due,created:Date.now(),by:S.user?S.user.id:"teacher"}; const i=L.findIndex(x=>x.id===o.id); if(i>=0&&L[i].qids.join()!==o.qids.join()&&begun(o.id))return refuse("HWSTARTED"); if(i>=0){o.created=L[i].created;L[i]=o}else L.push(o); store.set(hk,JSON.stringify(L)); return {ok:true,id:o.id}; }
   if(action==="tHwDelete"){ store.set(hk,JSON.stringify(hl().filter(x=>x.id!==d.id))); return {ok:true}; }
   if(action==="tHwResult"){ const a=hl().find(x=>x.id===d.id); if(!a) return Promise.reject(new Error("Unknown assignment"));
     const students=["Demo A","Demo B","Demo C"].map((nm,k)=>{const ans={}; a.qids.forEach((q,j)=>{if(k<2)ans[q]={c:(j+k)%3!==0,ch:(j+k)%3!==0?(SAMPLE.find(x=>x.id===q)?.answer||"A"):"B"}}); return {id:"d"+k,name:nm,cls:a.classes[0]||"7A",n:Object.keys(ans).length,score:Object.values(ans).filter(x=>x.c).length,ts:k<2?Date.now():0,late:false,ans}});
@@ -909,7 +910,7 @@ function vMB(){
 function afterLogin(){ if(S.user&&S.user.role==="teacher"){S.view="teacher";render();loadTeacher()} else { if(!tryResumeQuiz()) S.view="home"; render(); } }
 /* The backend decides which classes a teacher may see. "teacher" returns scope:{all,classes}; an older backend returns none, and then nothing is limited here. */
 const scopeOf=()=>{const c=S.T.data?.scope; return c&&!c.all?c:null};
-const tErr=e=>({SCOPE:hT("scopeNo"),HWOWN:hT("hwOwn"),GROUPSCOPE:hT("scopeGrp")})[e.message]||e.message;
+const tErr=e=>({SCOPE:hT("scopeNo"),HWOWN:hT("hwOwn"),GROUPSCOPE:hT("scopeGrp"),HWSTARTED:hT("hwStarted"),HWGONE:hT("hwGone")})[e.message]||e.message;
 async function loadTeacher(){ const T=ownT(); T.loading=true; T.err=""; render(true);
   try{ T.data=await api("teacher",{cls:T.cls}); const k=JSON.stringify(T.data.scope);
     if("sk" in T&&T.sk!==k) Object.assign(T,{tab:"overview",detail:null,hw:null,hwRes:null,groups:null,gStu:[],grpForm:null});   // classes changed: fetch everything else again
@@ -1007,11 +1008,12 @@ function csvCell(v){
   if(!/^-?\d+(\.\d+)?$/.test(s)&&/^(?:[\t\r]|[\s\p{Cc}\p{Cf}]*[=+\-@＝＋－＠])/u.test(s)) s="'"+s;
   return `"${s.replace(/"/g,'""')}"`;
 }
+const csvTime=ms=>ms?new Date(ms+8*36e5).toISOString().slice(0,19).replace("T"," "):"";   // Hong Kong time (always UTC+8), on any device
 function exportCSV(){
   const d=S.T.data; if(!d)return;
   const q=csvCell;
   const lines=[["ID","Name","Class","Answers","Accuracy %","Questions tried","Open mistakes","Mistakes due","Last active"].map(q).join(",")]
-   .concat(d.students.map(s=>[s.id,s.name,s.cls,s.att,accOf(s)??"",s.tried,s.mbOpen,s.mbDue,s.last?new Date(s.last).toISOString().slice(0,10):""].map(q).join(",")));
+   .concat(d.students.map(s=>[s.id,s.name,s.cls,s.att,accOf(s)??"",s.tried,s.mbOpen,s.mbDue,csvTime(s.last).slice(0,10)].map(q).join(",")));
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
   a.download=`students_${S.T.cls||"all"}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -1095,12 +1097,13 @@ function bind(){
   }
   if(S.view==="teacher"){
     $("#tcls").onchange=e=>{S.T.cls=e.target.value;S.T.detail=null;loadTeacher()};
-    on("#trefresh",()=>loadTeacher()); on("#texport",exportCSV);
-    on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&!S.T.hw)loadHwList(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups();render(true)}); bindHw(); bindGroups();
+    on("#trefresh",()=>{ const T=S.T; loadTeacher(); if(T.tab==="hw")refreshHw(); else T.hwOld=true; });   // hwOld: fetched again when the tab is opened
+    on("#texport",exportCSV);
+    on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&(!S.T.hw||S.T.hwOld))refreshHw(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups();render(true)}); bindHw(); bindGroups();
     on("[data-tsort]",e=>{const k=e.dataset.tsort,o=S.T.sort; S.T.sort={k,d:o.k===k?-o.d:(k==="name"||k==="cls"?1:-1)};render(true)});
     on("[data-sid]",e=>loadStudent(e.dataset.sid)); on("#tback",()=>{S.T.detail=null;render(true)});
     if(S.T.tab!=="hw") on("[data-hwv]",e=>previewQ(e.dataset.hwv));
-    on("#hardNew",()=>{ const d=S.T.data; if(!d||!d.hard.length)return; const f=newHwForm(); f.title=hT("hwHardTitle"); f.qids=d.hard.map(h=>h.id); f.n=f.qids.length; S.T.tab="hw"; S.T.hwForm=f; if(!S.T.hw)loadHwList(); if(!S.T.groups)loadGroups(); render(); });
+    on("#hardNew",()=>{ const d=S.T.data; if(!d||!d.hard.length)return; const f=newHwForm(); f.title=hT("hwHardTitle"); f.qids=d.hard.map(h=>h.id); f.n=f.qids.length; S.T.tab="hw"; S.T.hwRes=null; S.T.hwForm=f; if(!S.T.hw||S.T.hwOld)loadHwList(); if(!S.T.groups)loadGroups(); render(); });
     on("#tResetPw",()=>{ if(S.T.detail&&!S.T.detail.loading&&!S.T.detail.err) openResetPw(S.T.detail); });
   }
   if(S.view==="progress"){ on("#home2",()=>{S.view="home";render()}); on("[data-sort]",e=>{S.sort=e.dataset.sort;render()}); }
@@ -1197,16 +1200,18 @@ function mbRemove(qid){
   S.rm[qid]=Date.now(); buildAttempts();
   api("mbRemove",{qid}).catch(()=>toast("⚠ Not saved / 未能儲存")); render(true);
 }
+function refreshHw(){ const T=S.T; loadHwList(); if(T.hwRes)openHwRes(T.hwRes.id,true); }
 async function loadHwList(){
-  const T=S.T; T.hwLoading=true; render(true);
-  try{ const j=await api("tHwList"); T.hw=j.assignments||[]; T.hwUsed=j.used||{}; }catch(e){ T.hw=[]; toast(tErr(e)); }
+  const T=S.T, n=T.hwSeq=(T.hwSeq||0)+1; T.hwLoading=true; T.hwOld=false; render(true); let j,err;
+  try{ j=await api("tHwList"); }catch(e){ err=e; } if(n!==T.hwSeq)return;   // a newer request is on its way
+  if(j){ T.hw=j.assignments||[]; T.hwUsed=j.used||{}; } else { T.hw=T.hw||[]; T.hwOld=true; toast(tErr(err)); }   // a failed refresh keeps the list and is tried again when the tab is opened
   T.hwLoading=false; if(S.T===T&&S.view==="teacher")render(true);
 }
 function hwUsed(f){ const u=new Set(); (S.T.hw||[]).forEach(a=>{ if(a.id!==f.id&&a.classes.some(c=>f.classes.has(c))) a.qids.forEach(q=>u.add(q)); }); f.classes.forEach(c=>(S.T.hwUsed[c]||[]).forEach(q=>u.add(q))); return u; }   // T.hwUsed: given by other teachers, whose assignments are not listed
 function hwPool(f,all){ const u=(f.avoid&&!all)?hwUsed(f):null; return S.Q.filter(q=>(!f.topics.size||topicsOf(q).some(x=>f.topics.has(x)))&&(!f.years.size||f.years.has(q.year))&&inSec(q,f.sec||"all")&&!(u&&u.has(q.id))); }
 function newHwForm(a){
   const now=Date.now(), dueDef=new Date(now+7*864e5); dueDef.setHours(23,59,0,0);
-  if(a) return {id:a.id,title:a.title,classes:new Set(a.classes),topics:new Set(a.topics||[]),years:new Set(),sec:"all",n:a.qids.length,limit:a.limit||"",once:!!a.once,late:a.lateStart!==false,avoid:true,start:dt2s(a.start||now),due:dt2s(a.due||dueDef.getTime()),qids:[...a.qids],kw:"",edit:true};
+  if(a) return {id:a.id,title:a.title,classes:new Set(a.classes),topics:new Set(a.topics||[]),years:new Set(),sec:"all",n:a.qids.length,limit:a.limit||"",once:!!a.once,late:a.lateStart!==false,avoid:true,start:dt2s(a.start||now),due:dt2s(a.due||dueDef.getTime()),qids:[...a.qids],kw:"",edit:true,lock:!!(a.started||a.submitted)};
   return {id:null,title:"",classes:new Set(),topics:new Set(),years:new Set(),sec:"all",n:10,limit:"",once:false,late:false,avoid:true,start:dt2s(now),due:dt2s(dueDef.getTime()),qids:[],kw:""};
 }
 function vHw(){
@@ -1228,34 +1233,34 @@ function vHwForm(){
   const usedSet=hwUsed(f), allPool=hwPool(f,true), found=kw?allPool.filter(q=>!f.qids.includes(q.id)&&(q.id.toLowerCase().includes(kw)||(srcTag(q)+" "+topicTag(q)).toLowerCase().includes(kw)||String(q.q).toLowerCase().includes(kw))).slice(0,15):[];
   const b=(k,i,l)=>`<button class="btn soft" data-${k}="${esc(String(i))}" style="padding:4px 10px;font-size:12px">${hT(l)}</button>`;
   const selRows=f.qids.map((id,i)=>`<div class="mbrow"><b>${i+1}.</b><div style="flex:1;min-width:0"><div class="small mut">${qTag(id)}</div><div style="overflow-wrap:anywhere">${stemOf(id)}</div></div>
-     <span style="white-space:nowrap">${b("hwv",id,"hwPrev")} ${b("hwr",i,"hwSwap")} ${b("hwd",i,"hwDel")}</span></div>`).join("");
+     <span style="white-space:nowrap">${b("hwv",id,"hwPrev")}${f.lock?"":` ${b("hwr",i,"hwSwap")} ${b("hwd",i,"hwDel")}`}</span></div>`).join("");
   const foundRows=found.map(q=>`<div class="mbrow"><div style="flex:1;min-width:0"><div class="small mut">${esc(srcTag(q))} · ${esc(topicTag(q))}${usedSet.has(q.id)?` · <b style="color:var(--bad)">${hT("hwUsedTag")}</b>`:""}</div><div style="overflow-wrap:anywhere">${snip(q.q,80)}</div></div>
      <span style="white-space:nowrap">${b("hwv",q.id,"hwPrev")} ${b("hwa",q.id,"hwAdd")}</span></div>`).join("");
   const inp="padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit";
-  return `<div class="card"><h3>${f.id?hT("hwEdit"):hT("newHw")}</h3>${f.edit?`<div class="note" style="margin-bottom:10px">${hT("editNote")}</div>`:""}
+  return `<fieldset class="frm" ${f.busy?"disabled":""}><div class="card"><h3>${f.id?hT("hwEdit"):hT("newHw")}</h3>${f.edit?`<div class="note" style="margin-bottom:10px">${hT(f.lock?"lockNote":"editNote")}</div>`:""}
     <div class="label">${hT("hwName")}</div><input id="hwTitle" value="${esc(f.title)}" style="width:100%;${inp}">
     <div class="label">${hT("hwClasses")}</div><div class="chips">${classes.length?chips(classes,"data-hwc",f.classes,esc):`<span class="mut small">${hT("hwNoClass")}</span>`}</div>
     ${(S.T.groups||[]).length?`<div class="label">${hT("grpGroupsL")}</div><div class="chips">${(S.T.groups||[]).map(g=>`<button class="chip ${f.classes.has("g:"+g.id)?"on":""}" data-hwc="g:${esc(g.id)}">👥 ${esc(g.name)} (${g.members.length})</button>`).join("")}</div>`:""}
-    <div class="hwcols"><div><div class="label">${hT("hwTopics")}</div><div class="hwlist">${chips(Array.from({length:MAXT},(_,i)=>i+1),"data-hwt",f.topics,u=>u+". "+esc(luName(u)))}</div></div>
+    ${f.lock?"":`<div class="hwcols"><div><div class="label">${hT("hwTopics")}</div><div class="hwlist">${chips(Array.from({length:MAXT},(_,i)=>i+1),"data-hwt",f.topics,u=>u+". "+esc(luName(u)))}</div></div>
     <div><div class="label">${hT("hwYears")}</div><div class="hwlist">${chips(years,"data-hwy",f.years,yLabel)}</div></div></div>
     <div class="label">${t("secL")}</div><div class="chips">
       <button class="chip ${(f.sec||"all")==="all"?"on":""}" data-hws="all">${t("secAll")}</button>
       <button class="chip ${f.sec==="A"?"on":""}" data-hws="A">${t("secA")}</button>
-      <button class="chip ${f.sec==="B"?"on":""}" data-hws="B">${t("secB")}</button></div>
+      <button class="chip ${f.sec==="B"?"on":""}" data-hws="B">${t("secB")}</button></div>`}
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">
-      <div><div class="label">${hT("hwCount")}</div><input id="hwN" type="number" min="1" max="100" value="${esc(String(f.n))}" style="width:100px;${inp}"></div>
+      ${f.lock?"":`<div><div class="label">${hT("hwCount")}</div><input id="hwN" type="number" min="1" max="100" value="${esc(String(f.n))}" style="width:100px;${inp}"></div>`}
       <div><div class="label">${hT("hwLimit")}</div><input id="hwLimit" type="number" min="0" max="300" value="${esc(String(f.limit))}" style="width:120px;${inp}"></div>
       <div><div class="label">${hT("hwStart")}</div><input id="hwStart" type="datetime-local" value="${esc(f.start)}" style="${inp}"></div>
       <div><div class="label">${hT("hwDue")}</div><input id="hwDue" type="datetime-local" value="${esc(f.due)}" style="${inp}"></div></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="hwOnce" ${f.once?"checked":""}> ${hT("hwOnce")}</label>
     ${S.hwv>=2?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600"><input type="checkbox" id="hwLateOk" ${f.late?"checked":""}> ${hT("hwLateOk")}</label>`:""}
-    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="hwAvoid" ${f.avoid?"checked":""}> ${hT("hwAvoid",allPool.filter(q=>usedSet.has(q.id)).length)}</label>
+    ${f.lock?"":`<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="hwAvoid" ${f.avoid?"checked":""}> ${hT("hwAvoid",allPool.filter(q=>usedSet.has(q.id)).length)}</label>
     <div class="match" style="margin-top:12px">${hT("hwPool",pool.length)}</div>
-    <button class="btn" id="hwPick" ${pool.length?"":"disabled"}>${hT("hwPick")}</button></div>
+    <button class="btn" id="hwPick" ${pool.length?"":"disabled"}>${hT("hwPick")}</button>`}</div>
   <div class="card"><h3>${hT("hwSel")} (${f.qids.length})</h3>${selRows||`<div class="mut">${hT("hwNone")}</div>`}
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="hwKw" value="${esc(f.kw||"")}" placeholder="${esc(hT("hwSearchPh"))}" style="flex:1;min-width:200px;${inp}"><button class="btn soft" id="hwSearch">${hT("hwSearch")}</button></div>
-    ${foundRows}</div>
-  <div class="card" style="display:flex;gap:10px"><button class="btn" id="hwSave">${hT("hwSave")}</button><button class="btn soft" id="hwCancel">${hT("hwCancel")}</button></div>`;
+    ${f.lock?"":`<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="hwKw" value="${esc(f.kw||"")}" placeholder="${esc(hT("hwSearchPh"))}" style="flex:1;min-width:200px;${inp}"><button class="btn soft" id="hwSearch">${hT("hwSearch")}</button></div>
+    ${foundRows}`}</div>
+  </fieldset><div class="card" style="display:flex;gap:10px"><button class="btn" id="hwSave" ${f.busy?"disabled":""}>${hT(f.busy?"saving":"hwSave")}</button><button class="btn soft" id="hwCancel">${hT("hwCancel")}</button></div>`;
 }
 function previewQ(id){
   const q=S.Q.find(x=>x.id===id); if(!q)return;
@@ -1334,8 +1339,14 @@ function openBoard(id,stu){
   document.addEventListener("keydown",key); o.querySelector("#bdX").onclick=close;
   fillPaper(); setMode(); size_();
 }
+/* Sends a form once: everything but Cancel is off until the backend has answered, so nothing typed meanwhile is lost. */
+async function saveForm(f,send){
+  const T=S.T, show=()=>{ if(S.T===T&&S.view==="teacher")render(true) }; if(f.busy)return;
+  f.busy=true; show();
+  try{ await send(T); } catch(e){ toast(tErr(e)); } finally{ f.busy=false; show(); }
+}
 async function saveHw(){
-  const f=S.T.hwForm;
+  const f=S.T.hwForm; if(f.busy)return;
   if(!f.title.trim()) return toast(hT("hwNeedTitle")); if(!f.classes.size) return toast(hT("hwNeedClass")); if(!f.qids.length) return toast(hT("hwNeedQ"));
   const parseDt=(s,end)=>new Date(s.includes("T")?s:s+(end?"T23:59:59":"T00:00:00")).getTime();
   const start=parseDt(f.start,false), due=parseDt(f.due,true);
@@ -1343,13 +1354,15 @@ async function saveHw(){
   const ids=new Set(); (S.T.gStu||[]).forEach(x=>{ if(f.classes.has(x.cls))ids.add(x.id) }); (S.T.groups||[]).forEach(g=>{ if(f.classes.has("g:"+g.id))g.members.forEach(m=>ids.add(m)) });
   const lim=Math.max(0,Math.round(+f.limit)||0);
   if(!window.confirm(hT("hwConfirm",f.title.trim(),[...f.classes].map(c=>c.indexOf("g:")===0?((S.T.groups||[]).find(g=>"g:"+g.id===c)||{name:"?"}).name:c).join(", "),ids.size,f.qids.length,fdtShort(due),lim,f.once,S.hwv>=2&&f.late?hT("hwLateTag"):""))) return;
-  try{ await api("tHwSave",{id:f.id,title:f.title.trim(),classes:[...f.classes],topics:[...f.topics],qids:f.qids,limit:lim,once:!!f.once,start,due,...(S.hwv>=2?{lateStart:!!f.late}:{})});
-    S.T.hwForm=null; toast(hT("hwSaved")); loadHwList(); }
-  catch(e){ toast(tErr(e)); }
+  await saveForm(f,async T=>{ try{ await api("tHwSave",{id:f.id,title:f.title.trim(),classes:[...f.classes],topics:[...f.topics],qids:f.qids,limit:lim,once:!!f.once,start,due,...(S.hwv>=2?{lateStart:!!f.late}:{})}); }
+    catch(e){ if(e.message!=="HWSTARTED")throw e;   // started after this form was opened: put the questions back
+      await loadHwList(); const a=(T.hw||[]).find(x=>x.id===f.id); if(a){ f.qids=[...a.qids]; f.lock=true; throw e; }
+      if(T.hwForm===f)T.hwForm=null; throw new Error("HWGONE"); }
+    if(T.hwForm===f)T.hwForm=null; toast(hT("hwSaved")); if(S.T===T)loadHwList(); });
 }
-async function openHwRes(id){
-  const T=S.T; T.hwRes={id,loading:true}; T.hwResCls=""; T.hwResMiss=false; render(true); let r;
-  try{ r={id,data:await api("tHwResult",{id})}; }catch(e){ r={id,err:tErr(e)}; } T.hwRes=r;
+async function openHwRes(id,keep){   // keep: a refresh, so same filters, and the results stay if the network fails
+  const T=S.T, old=keep&&T.hwRes&&(T.hwRes.old||T.hwRes), cur=T.hwRes={id,old,loading:true}; if(!keep){ T.hwResCls=""; T.hwResMiss=false; } render(true); let r;
+  try{ r={id,data:await api("tHwResult",{id})}; }catch(e){ r={id,err:tErr(e)}; if(!e.srv&&old&&old.data){ r=old; toast(tErr(e)); } } if(T.hwRes!==cur)return; T.hwRes=r;   // left the page meanwhile
   if(S.T===T&&S.view==="teacher")render(true);
 }
 function vHwRes(){
@@ -1394,7 +1407,7 @@ function weakHtml(D,st){
 function exportHwCSV(){
   const R=S.T.hwRes; if(!R||!R.data)return; const D=R.data,a=D.assignment,n=a.qids.length, q=csvCell;
   const head=["ID","Name","Class","Answered","Score","Out of","Submitted at","Late"].concat(a.qids.map((_,i)=>"Q"+(i+1)));
-  const lines=[head.map(q).join(",")].concat(D.students.map(s=>[s.id,s.name,s.cls,s.n,s.score,n,s.ts?new Date(s.ts).toISOString():"",s.late?"late":""].concat(a.qids.map(id=>s.ans[id]?(s.ans[id].c?"1":"0"):"")).map(q).join(",")));
+  const lines=[head.map(q).join(",")].concat(D.students.map(s=>[s.id,s.name,s.cls,s.n,s.score,n,csvTime(s.ts),s.late?"late":""].concat(a.qids.map(id=>s.ans[id]?(s.ans[id].c?"1":"0"):"")).map(q).join(",")));
   const el=document.createElement("a"); el.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"})); el.download=`assignment_${a.title}.csv`; document.body.appendChild(el); el.click(); el.remove();
 }
 function bindHw(){
@@ -1403,7 +1416,7 @@ function bindHw(){
   on("#hwNew",()=>{T.hwForm=newHwForm();render()});
   const hm=$("#hwMine"); if(hm) hm.onchange=()=>{T.hwMine=hm.checked;render(true)};
   on("[data-hwe]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwe); if(a){T.hwForm=newHwForm(a);render()}});
-  on("[data-hwdup]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwdup); if(a){const f=newHwForm(a); f.id=null; f.edit=false; f.late=false; f.title=a.title+hT("hwDupTitle"); f.classes=new Set(); const n=Date.now(), dd=new Date(n+7*864e5); dd.setHours(23,59,0,0); f.start=dt2s(n); f.due=dt2s(dd.getTime()); T.hwForm=f; render()}});
+  on("[data-hwdup]",e=>{const a=(T.hw||[]).find(x=>x.id===e.dataset.hwdup); if(a){const f=newHwForm(a); f.id=null; f.edit=false; f.lock=false; f.late=false; f.title=a.title+hT("hwDupTitle"); f.classes=new Set(); const n=Date.now(), dd=new Date(n+7*864e5); dd.setHours(23,59,0,0); f.start=dt2s(n); f.due=dt2s(dd.getTime()); T.hwForm=f; render()}});
   on("[data-hwx]",async e=>{ if(!window.confirm(hT("hwDelConfirm")))return; try{await api("tHwDelete",{id:e.dataset.hwx})}catch(x){toast(tErr(x))} loadHwList(); });
   on("[data-hwres]",e=>openHwRes(e.dataset.hwres));
   on("#hwBack",()=>{T.hwRes=null;render(true)}); on("#hwExport",exportHwCSV);
@@ -1447,18 +1460,18 @@ function vGroupForm(){
   const f=S.T.grpForm, all=S.T.gStu, classes=[...new Set(all.map(s=>s.cls).filter(Boolean))].sort(), kw=(f.kw||"").trim().toLowerCase();
   const list=all.filter(s=>(!f.cls||s.cls===f.cls)&&(!kw||s.name.toLowerCase().includes(kw)||s.id.toLowerCase().includes(kw)));
   const inp="padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit";
-  return `<div class="card"><h3>${f.id?hT("hwEdit"):hT("grpNew")}</h3>
+  return `<fieldset class="frm" ${f.busy?"disabled":""}><div class="card"><h3>${f.id?hT("hwEdit"):hT("grpNew")}</h3>
     <div class="label">${hT("grpName")}</div><input id="grpName" value="${esc(f.name)}" maxlength="40" style="width:100%;${inp}">
     <div class="label">${hT("grpPick")}</div><div class="chips"><button class="chip ${f.cls?"":"on"}" data-grpc="">${t("allClasses")}</button>${classes.map(c=>`<button class="chip ${f.cls===c?"on":""}" data-grpc="${esc(c)}">${esc(c)}</button>`).join("")}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="grpKw" value="${esc(f.kw||"")}" placeholder="${esc(hT("grpSearchPh"))}" style="flex:1;min-width:200px;${inp}">
       <button class="btn soft" id="grpAll" style="padding:6px 12px;font-size:13px">${hT("grpAll")}</button><button class="btn soft" id="grpNone" style="padding:6px 12px;font-size:13px">${hT("grpNone")}</button></div>
     <div class="match" style="margin-top:12px">${hT("grpMem",f.members.size)} · ${hT("grpShown",list.length)}</div>
     <div class="hwlist" style="max-height:420px">${list.map(s=>`<button class="chip ${f.members.has(s.id)?"on":""}" data-grpm="${esc(s.id)}">${esc(s.name)} <span style="opacity:.7;font-size:12px">${esc(s.cls)} · ${esc(s.id)}</span></button>`).join("")}</div></div>
-  <div class="card" style="display:flex;gap:10px"><button class="btn" id="grpSave">${hT("grpSave")}</button><button class="btn soft" id="grpCancel">${hT("hwCancel")}</button></div>`;
+  </fieldset><div class="card" style="display:flex;gap:10px"><button class="btn" id="grpSave" ${f.busy?"disabled":""}>${hT(f.busy?"saving":"grpSave")}</button><button class="btn soft" id="grpCancel">${hT("hwCancel")}</button></div>`;
 }
 async function saveGroup(){
   const f=S.T.grpForm; if(!f.name.trim()) return toast(hT("grpNeedName"));
-  try{ await api("tGroupSave",{id:f.id,name:f.name.trim(),members:[...f.members]}); S.T.grpForm=null; toast(hT("hwSaved")); await loadGroups(); }catch(e){ toast(tErr(e)); }
+  await saveForm(f,async T=>{ await api("tGroupSave",{id:f.id,name:f.name.trim(),members:[...f.members]}); if(T.grpForm===f)T.grpForm=null; toast(hT("hwSaved")); if(S.T===T)await loadGroups(); });
 }
 /* live search box: re-render the list while typing, keep focus/caret, wait for IME (Chinese) composition to finish */
 function liveSearch(id,set){
