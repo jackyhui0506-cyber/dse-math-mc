@@ -40,7 +40,7 @@ Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片
 - `api(action, data)`：所有後台請求的唯一出口。
 - `T`／`t()` 和 `HWT`／`hT()`：中英文字典。後者用於功課、組別、書寫板等功能。
 
-畫面：`login`、`setpw`（強制更改密碼）、`home`、`quiz`、`done`、`qresult`、`progress`、`mb`（錯題簿）、`teacher`。
+畫面：`login`、`setpw`（強制更改密碼）、`home`、`quiz`、`done`、`qresult`、`progress`、`mb`（錯題簿）、`lq`（影片練習）、`teacher`。
 
 **外部資源**：`<head>` 的 Content-Security-Policy 只准許連接 Apps Script 和載入 cdnjs 上的 KaTeX 0.16.9；圖片則准許任何 HTTPS 網址，因為題庫可填圖片網址。更新 KaTeX 版本時，要同時更改網址、`integrity` 和 CSP；加入影片或其他外部服務時，也要在 CSP 加上網域，否則瀏覽器會攔截。
 
@@ -55,6 +55,7 @@ Google Sheet（帳戶、題庫、作答、功課）+ Google Drive（題目圖片
 | 帳戶 | `login`、`changePassword` |
 | 學生 | `bootstrap`、`answer`、`answers`、`mbRemove`、`images`、`hwList`、`hwStart`、`hwSubmit` |
 | 老師：學生資料 | `teacher`、`teacherStudent`、`tResetPw` |
+| 影片練習 | `lqSave`、`lqVideo`；老師用 `tLqResult` |
 | 老師：功課 | `tHwList`、`tHwSave`、`tHwDelete`、`tHwResult` |
 | 老師：組別 | `tGroupList`、`tGroupSave`、`tGroupDelete` |
 | 管理員：考試 | `tExamList`、`tExamSave`、`tExamDelete`（只限 `TeachClasses` 為 `*` 的帳戶） |
@@ -86,6 +87,7 @@ Google Sheet 分頁：
 | HwSessions | 每次開始和提交功課的時間 |
 | MBRemoved | 學生自行移除的錯題 |
 | Groups | 老師自訂的組別 |
+| LongQ | 影片練習的紀錄：每次嘗試一行，包括每步所選答案、開始和完成時間、用時，以及是否覺得麻煩；第一次有學生開始時自動建立 |
 | Exams | 各級考試的名稱、日期和課題範圍，不含學生資料；第一次儲存考試時自動建立 |
 
 瀏覽器的 `localStorage` 會保存登入狀態、語言、主題、未完成的測驗，以及未上載的作答。由後台提供的題目圖片只存在記憶體，不會寫入裝置。
@@ -134,6 +136,14 @@ Google Sheet 分頁：
 3. 倒數按香港日期計算。考試當日仍會顯示，翌日消失。
 4. 題目的所有課題都在範圍內才會出現。每次抽 10 題：先抽最多 5 題到期錯題，再抽未做過的題目，最後才抽最久之前做過的題目。
 5. 由此開始的練習以一般練習方式儲存，屬學生自選練習。
+
+### 影片練習（試用）
+
+1. 後台的 `bootstrap` 傳回 `lq`（可記錄的題目編號）和 `lqv`（是否已設定影片資料夾）。舊後台不傳回，網頁便不顯示這部分。
+2. 題目文字、選項和解釋在 `index.html` 的 `LQ`，全部是自擬題目。正確選項同時寫在 `Code.gs` 的 `LQ_KEY`，由後台計分，兩邊必須一致；`test-longq-page.js` 會核對。
+3. 影片以 `<題目編號>.mp4` 存放在私人 Drive 資料夾，上限 5 MB。登入後由 `lqVideo` 傳回，網頁以 `blob:` 播放，因此 CSP 有 `media-src blob:`。更換影片後，要再執行一次選單 `Set practice video folder`。
+4. 學生開始時和每揀一步，都會先存於裝置（`lq_<用戶>_<題目>` 和 `lq_out_<用戶>`），再以 `lqSave` 上載；失敗會自動重試。每次嘗試有編號，重複上載不會多一行，已揀的答案不會被更改。
+5. 老師看到的是每位學生第一次完成的紀錄。紀錄不會寫入 Attempts，因此不影響選擇題答對率、錯題簿和每週自願練習人數。老師帳戶試做不會記錄。
 
 ### 老師權限
 
@@ -192,4 +202,4 @@ Google Sheet 分頁：
 
 - 畢業學生資料刪除
 - 公開試答對率的資料來源和匯入方法（Questions 分頁的 `DSE_pct_correct` 欄，前端欄位為 `pct`）
-- 解說影片的欄位、存放位置和載入方式
+- 影片練習加題後，題目應否改存 Google Sheet
