@@ -279,7 +279,7 @@ const T = {
   srsWrong:"Added to your Mistake Book. It will come back tomorrow.",srsGrad:"🎓 Correct! This question now leaves your Mistake Book.",
   srsNext:d=>`Correct! This question will come back in ${d} day${d==1?"":"s"}.`,srsEarly:d=>`Correct, but it is not due for review yet. Answers count towards graduating from ${d}.`,
   teacherT:"Teacher dashboard",teacherView:"Teacher dashboard",studentView:"Student view",allClasses:"All classes",exportCSV:"Export CSV",
-  tabHw:"Assignments",tabGrp:"Groups",tabOv:"Overview",tabSt:"Students",tabHard:"Hardest questions",tStudents:"students",tActive:"active in last 7 days",tAnswers:"answers",tAcc:"class accuracy",
+  tabHw:"Assignments",tabGrp:"Groups",tabExam:"Exams",tabOv:"Overview",tabSt:"Students",tabHard:"Hardest questions",tStudents:"students",tActive:"active in last 7 days",tAnswers:"answers",tAcc:"class accuracy",
   byLUclass:"Accuracy by topic (whole class)",activity14:"Activity, last 14 days",needAttn:"Needs attention",noAttn:"Everyone is on track.",
   cName:"Name",cClass:"Class",cAns:"Answers",cAcc:"Accuracy",cTried:"Tried",cOpen:"Open mistakes",cLast:"Last active",never:"never",today:"today",yesterday:"yesterday",
   daysAgo:n=>`${n} days ago`,inactive:n=>`${n}+ days inactive`,lowAcc:"low accuracy",hardNote:"Questions with at least 3 answers, lowest accuracy first.",
@@ -327,7 +327,7 @@ const T = {
   srsWrong:"已加入錯題簿，明日會再提醒你重做。",srsGrad:"🎓 答對了！這題已離開錯題簿。",
   srsNext:d=>`答對了！這題 ${d} 日後會再出現。`,srsEarly:d=>`答對了，但還未到複習時間，由 ${d} 起答對才計算畢業進度。`,
   teacherT:"老師後台",teacherView:"老師後台",studentView:"學生介面",allClasses:"全部班別",exportCSV:"匯出 CSV",
-  tabHw:"派發練習",tabGrp:"我的組別",tabOv:"總覽",tabSt:"學生",tabHard:"最多人答錯",tStudents:"學生人數",tActive:"7 日內有練習",tAnswers:"作答次數",tAcc:"全班答對率",
+  tabHw:"派發練習",tabGrp:"我的組別",tabExam:"考試",tabOv:"總覽",tabSt:"學生",tabHard:"最多人答錯",tStudents:"學生人數",tActive:"7 日內有練習",tAnswers:"作答次數",tAcc:"全班答對率",
   byLUclass:"各課題答對率（全班）",activity14:"最近 14 日作答量",needAttn:"需要關注",noAttn:"所有學生狀況良好。",
   cName:"姓名",cClass:"班別",cAns:"作答",cAcc:"答對率",cTried:"已做",cOpen:"待改正",cLast:"最後練習",never:"從未",today:"今日",yesterday:"昨日",
   daysAgo:n=>`${n} 日前`,inactive:n=>`${n} 日以上沒練習`,lowAcc:"答對率偏低",hardNote:"至少 3 次作答的題目，答對率由低至高。",
@@ -352,7 +352,7 @@ const rich = (s,big) => esc(tidyMath(s,big)).replace(/\n/g,"<br>");
 const richOpt = s => rich(String(s??"").replace(/^-(?=\d)/,"−"),true);
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]} return a };
-const newT=()=>({groups:null,gStu:[],grpForm:null,hw:null,hwUsed:{},hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
+const newT=()=>({exams:null,exErr:"",exForm:null,groups:null,gStu:[],grpForm:null,hw:null,hwUsed:{},hwForm:null,hwRes:null,hwLoading:false,hwMine:false,hwResCls:"",hwResMiss:false,cls:"",tab:"overview",data:null,loading:false,err:"",detail:null,sort:{k:"last",d:1}});   // teacher dashboard state
 function ownT(){ const u=S.user&&S.user.id; if(u&&S.T.uid!==u){ S.T=newT(); S.T.uid=u; } return S.T; }   // another person signed in: drop the previous teacher's data. The same teacher keeps an unsaved form.
 const S = { lang: store.get("lang")||"zh", theme: store.get("theme")||"light", view:"login", user:null, token:null, ready:false, bootErr:"",   // ready: questions, answers and assignments of this user are here
  
@@ -485,6 +485,10 @@ function demoApi(action,d){
   if(action==="tGroupSave"){ const L=gl(), o={id:d.id||"G"+Math.random().toString(36).slice(2,8),name:d.name,members:d.members,by:"demo",created:Date.now()}; const i=L.findIndex(x=>x.id===o.id); if(i>=0)L[i]=o; else L.push(o); store.set(gk,JSON.stringify(L)); return {ok:true,id:o.id}; }
   if(action==="tGroupDelete"){ store.set(gk,JSON.stringify(gl().filter(x=>x.id!==d.id))); return {ok:true}; }
   if(action==="mbRemove") return {ok:true};
+  const xk="demo_exams", xl=()=>{try{return JSON.parse(store.get(xk)||"[]")}catch(e){return[]}}, xs=l=>{store.set(xk,JSON.stringify(l.sort((a,b)=>a.date<b.date?-1:1))); return {ok:true}};
+  if(action==="tExamList") return {exams:xl()};
+  if(action==="tExamSave") return xs([...xl().filter(x=>x.id!==d.id),{id:d.id||"E"+Math.random().toString(36).slice(2,8),form:d.form,title:d.title,date:d.date,topics:d.topics}]);
+  if(action==="tExamDelete") return xs(xl().filter(x=>x.id!==d.id));
   /* same assignment rules as Code.gs: hwStart, hwSubmit, hwLocks_ */
   const hsk="demo_hw_ses", hs=()=>{try{return JSON.parse(store.get(hsk)||"[]")}catch(e){return[]}}, now=Date.now(), refuse=m=>{const e=new Error(m); e.srv=true; return Promise.reject(e)};
   const held=()=>{ const H=hal(), o=new Map(); if(S.user&&S.user.role==="teacher")return o;   // question -> when its assignment opened
@@ -506,7 +510,7 @@ function demoApi(action,d){
     return {assignment:a,students,questions:a.qids.map((q,j)=>({qid:q,att:2,ok:j%3?2:1,topWrong:j%3?"":"B",topWrongN:j%3?0:1}))}; }
   if(action==="teacher") return demoTeacherData(d.cls||"");
   if(action==="teacherStudent") return demoTeacherStudent(d.sid);
-  if(action==="bootstrap"){ const o=held(); return {hwv:2,questions:SAMPLE.map(q=>o.has(q.id)?coverQ(q):q),attempts:load().map(a=>o.has(a.qid)&&a.ts>=o.get(a.qid)?{...a,correct:null}:a)}; }
+  if(action==="bootstrap"){ const o=held(); return {hwv:2,questions:SAMPLE.map(q=>o.has(q.id)?coverQ(q):q),attempts:load().map(a=>o.has(a.qid)&&a.ts>=o.get(a.qid)?{...a,correct:null}:a),exam:xl().find(x=>examDays(x.date)>=0)}; }
   if(action==="answer"){ const a=load(); a.push({qid:d.qid,chosen:d.chosen,correct:d.correct,ts:Date.now()}); store.set(key,JSON.stringify(a)); return {ok:true}; }
   if(action==="answers"){ const a=load(); d.items.forEach(i=>{const q=SAMPLE.find(x=>x.id===i.qid); a.push({qid:i.qid,chosen:i.chosen,correct:!!q&&q.answer===i.chosen,ts:Date.now()})}); store.set(key,JSON.stringify(a)); return {ok:true}; }
 }
@@ -535,7 +539,7 @@ async function boot(){
   S.rm={}; (j.removed||[]).forEach(x=>{S.rm[x.qid]=Math.max(S.rm[x.qid]||0,x.ts)});
   const uid=S.user.id; obReconcile(uid,all);
   obLoad(uid).filter(x=>x.action!=="hwSubmit"&&!x.held).forEach(x=>obAnswers(x).forEach(a=>{const q=S.Q.find(q=>q.id===a.qid); if(q)(q.locked?S.hid:S.att).push({qid:a.qid,chosen:a.chosen,correct:a.chosen===q.answer,ts:x.ts,ob:x.id})}));   // not uploaded yet, still counts here
-  buildAttempts(); S.hw=[];
+  buildAttempts(); S.hw=[]; S.exam=j.exam||null;
   await loadHw(j.hw); if(S.token!==tk) throw new Error("AUTH"); if(S.user.mustChange) throw new Error("MUSTCHANGE");   // reset between the two requests; loadHw hides errors
   obFlush(true);
 }
@@ -662,7 +666,7 @@ function vHome(){
     <div class="tiles"><div class="tile"><b>${triedN} / ${S.Q.length}</b><span>${t("tried")}</span></div>
     <div class="tile ok"><b>${pct(okAtt,totalAtt)}%</b><span>${t("ofAll")}</span></div>
     <div class="tile bad"><b>${mbAll.length}</b><span>${t("inMB")}</span></div></div></div>
-  ${hwCard()}<div class="grid"><div class="card"><h3>${t("topics")} <span class="mut small" style="font-weight:400">${t("many")}</span></h3>
+  ${examCard()}${hwCard()}<div class="grid"><div class="card"><h3>${t("topics")} <span class="mut small" style="font-weight:400">${t("many")}</span></h3>
     <div class="scroll"><div class="topic ${S.selLU.size===0?"sel":""}" data-lu="all" style="--sc:var(--pri);margin-top:12px"><span class="cb">${S.selLU.size===0?"✓":""}</span>
       <div class="nm">${t("allTopics")}</div><span class="cnt">${t("nq",S.Q.length)}</span></div>${strands}</div></div>
   <div class="card"><h3>${t("options")}</h3>
@@ -930,7 +934,7 @@ function vMB(){
 /* ============ Teacher dashboard ============ */
 /* The backend decides which classes a teacher may see. "teacher" returns scope:{all,classes}; an older backend returns none, and then nothing is limited here. */
 const scopeOf=()=>{const c=S.T.data?.scope; return c&&!c.all?c:null};
-const tErr=e=>({SCOPE:hT("scopeNo"),HWOWN:hT("hwOwn"),GROUPSCOPE:hT("scopeGrp"),HWSTARTED:hT("hwStarted"),HWGONE:hT("hwGone")})[e.message]||e.message;
+const tErr=e=>({SCOPE:hT("scopeNo"),HWOWN:hT("hwOwn"),GROUPSCOPE:hT("scopeGrp"),HWSTARTED:hT("hwStarted"),HWGONE:hT("hwGone"),EXAMDATE:hT("exNeedDate")})[e.message]||e.message;
 async function loadTeacher(){ const T=ownT(); T.loading=true; T.err=""; render(true);
   try{ T.data=await api("teacher",{cls:T.cls}); const k=JSON.stringify(T.data.scope);
     if("sk" in T&&T.sk!==k) Object.assign(T,{tab:"overview",detail:null,hw:null,hwRes:null,groups:null,gStu:[],grpForm:null});   // classes changed: fetch everything else again
@@ -957,7 +961,7 @@ function vTeacher(){
   if(!d) return head+`<div class="card mut">${t("loading")}</div>`;
   if(sc&&!sc.classes.length) return head+`<div class="card"><div class="note" style="margin:0">${hT("scopeNone")}</div></div>`;
   if(T.detail) return head+vStudentDetail();
-  const tabs=`<div class="chips" style="margin:0 0 14px">${[["overview","tabOv"],["students","tabSt"],["hard","tabHard"],["hw","tabHw"],["groups","tabGrp"]].map(([k,l])=>`<button class="chip ${T.tab===k?"on":""}" data-tab="${k}">${t(l)}</button>`).join("")}</div>`;
+  const tabs=`<div class="chips" style="margin:0 0 14px">${[["overview","tabOv"],["students","tabSt"],["hard","tabHard"],["hw","tabHw"],["groups","tabGrp"],...(d.scope?.all?[["exam","tabExam"]]:[])].map(([k,l])=>`<button class="chip ${T.tab===k?"on":""}" data-tab="${k}">${t(l)}</button>`).join("")}</div>`;
   let body="";
   if(T.tab==="overview"){
     const o=d.totals, lus=[...d.lu].sort((a,b)=>a.lu-b.lu);
@@ -980,6 +984,7 @@ function vTeacher(){
       ${d.students.length?"":`<div class="mut" style="padding:12px">${t("noData")}</div>`}</div>`;
   } else if(T.tab==="hw"){ body=vHw();
   } else if(T.tab==="groups"){ body=vGroups();
+  } else if(T.tab==="exam"){ body=vExams();
   } else {
     body=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><div class="mut small">${t("hardNote")}</div>${d.hard.length?`<button class="btn" id="hardNew" style="padding:7px 16px;font-size:13px">${hT("weakNew")}</button>`:""}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t("cQ")}</th><th>${t("cAns")}</th><th>${t("cAcc")}</th><th>${t("cWrong")}</th><th></th></tr></thead><tbody>
       ${d.hard.map(h=>`<tr><td><div class="small mut">${qTag(h.id)}</div><div style="max-width:420px;overflow-wrap:anywhere">${stemOf(h.id)}</div></td><td>${h.att}</td><td style="color:var(--bad);font-weight:700">${pct(h.ok,h.att)}%</td><td>${h.topWrong?`${h.topWrong} <span class="mut small">(${h.topWrongN})</span>`:"–"}</td><td><button class="btn soft" data-hwv="${esc(h.id)}" style="padding:4px 10px;font-size:12px">${hT("hwPrev")}</button></td></tr>`).join("")}</tbody></table></div>
@@ -1089,6 +1094,7 @@ function bind(){
     on("#openMB",()=>{S.view="mb";render()});
     on("#reviewDue",()=>practise(S.Q.filter(mbDue)));
     on("#openProg",()=>{S.view="progress";render()});
+    on("#exGo",()=>examStart()); on("[data-exu]",e=>examStart(+e.dataset.exu)); const xl=$("#exList"); if(xl) xl.ontoggle=()=>{S.exOpen=xl.open};
   }
   if(S.view==="quiz") on("[data-board]",()=>{ const Z=S.quiz; if(Z&&Z.list[Z.i]) openBoard(Z.list[Z.i].id,true); });
   if(S.view==="quiz"&&S.quiz.mode==="quiz"){
@@ -1122,7 +1128,7 @@ function bind(){
     $("#tcls").onchange=e=>{S.T.cls=e.target.value;S.T.detail=null;loadTeacher()};
     on("#trefresh",()=>{ const T=S.T; loadTeacher(); if(T.tab==="hw")refreshHw(); else T.hwOld=true; });   // hwOld: fetched again when the tab is opened
     on("#texport",exportCSV);
-    on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&(!S.T.hw||S.T.hwOld))refreshHw(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups();render(true)}); bindHw(); bindGroups();
+    on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&(!S.T.hw||S.T.hwOld))refreshHw(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups(); if(S.T.tab==="exam"&&!S.T.exams)loadExams(); render(true)}); bindHw(); bindGroups(); bindExams();
     on("[data-tsort]",e=>{const k=e.dataset.tsort,o=S.T.sort; S.T.sort={k,d:o.k===k?-o.d:(k==="name"||k==="cls"?1:-1)};render(true)});
     on("[data-sid]",e=>loadStudent(e.dataset.sid)); on("#tback",()=>{S.T.detail=null;render(true)});
     if(S.T.tab!=="hw") on("[data-hwv]",e=>previewQ(e.dataset.hwv));
@@ -1462,6 +1468,83 @@ function bindHw(){
   on("[data-hwa]",e=>{ if(!f.qids.includes(e.dataset.hwa)&&f.qids.length<100)f.qids.push(e.dataset.hwa); render(true) });
   on("[data-hwv]",e=>previewQ(e.dataset.hwv));
   on("#hwSearch",()=>render(true)); on("#hwCancel",()=>{T.hwForm=null;render(true)}); on("#hwSave",saveHw);
+}
+
+/* ============ Exams: countdown and revision list on the home page ============ */
+/* The backend sends the next exam of the student's form with bootstrap. Without one, or after the exam day, the home page shows nothing about exams. */
+Object.assign(HWT.zh,{exLeft:n=>`還有 ${n} 日`,exTmr:"明日考試",exToday:"今日考試，加油！",exMeta:(d,n,k)=>`考試日期：${d} · 範圍內 ${n} 題，已做 ${k} 題`,exGo:n=>`溫習 ${n} 題`,exHow:"先重做已到期的錯題，再做未做過的題目。",exTopics:n=>`按課題溫習（${n} 個課題）`,
+  exNew:"＋ 新增考試",exIntro:"學生首頁會顯示自己級別最近一次考試的倒數和溫習題目。考試日之後會自動消失。",exEmpty:"未有考試。學生首頁不會顯示倒數。",exName:"考試名稱",exForm:"級別",exFormN:n=>`中${"一二三四五六"[n-1]}`,exDate:"考試日期",exScope:"考試範圍（課題）",exPast:"已過",exPool:n=>`範圍內共有 ${n} 題`,exWho:c=>c?`會見到的班別：${c}`:"這個級別暫時沒有學生班別",
+  exNeedName:"請輸入考試名稱",exNeedDate:"請揀今日或之後的考試日期",exNeedTopic:"請最少揀一個課題",exDel:"確定刪除這個考試？學生首頁不會再顯示。",exOld:"後台（Apps Script）未更新到最新版，暫時不能設定考試。"});
+Object.assign(HWT.en,{exLeft:n=>`${n} days to go`,exTmr:"Exam tomorrow",exToday:"Exam today. Good luck!",exMeta:(d,n,k)=>`Exam date: ${d} · ${n} questions in scope, ${k} tried`,exGo:n=>`Revise ${n} question${n===1?"":"s"}`,exHow:"Mistakes due for review come first, then questions you have not tried.",exTopics:n=>`Revise by topic (${n} topic${n===1?"":"s"})`,
+  exNew:"+ New exam",exIntro:"The home page shows students the countdown and revision questions for the next exam of their form. It disappears after the exam day.",exEmpty:"No exams yet. Students see no countdown.",exName:"Exam name",exForm:"Form",exFormN:n=>`S${n}`,exDate:"Exam date",exScope:"Exam scope (topics)",exPast:"Past",exPool:n=>`${n} questions in scope`,exWho:c=>c?`Classes that will see it: ${c}`:"No student class in this form yet",
+  exNeedName:"Please enter an exam name",exNeedDate:"Please choose today or a later exam date",exNeedTopic:"Please choose at least one topic",exDel:"Delete this exam? Students will no longer see it.",exOld:"The Apps Script backend is not up to date, so exams cannot be set yet."});
+const EX_N=10;
+const examDays=d=>Date.parse(d+"T00:00:00Z")/864e5-Math.floor((Date.now()+(S.off||0)+288e5)/864e5);   // days left by the Hong Kong calendar, whatever the device's time zone
+const examDate=d=>new Date(d+"T00:00:00Z").toLocaleDateString(S.lang==="zh"?"zh-HK":"en-GB",{timeZone:"UTC",year:"numeric",month:"long",day:"numeric",weekday:"short"});
+const examPool=ts=>S.Q.filter(q=>!q.locked&&topicsOf(q).every(u=>ts.includes(u)));   // a question that also needs a topic outside the scope is left out
+function examCard(){
+  const x=S.exam, left=x?examDays(x.date):-1; if(!(left>=0)) return "";
+  const pool=examPool(x.topics), tried=l=>l.filter(q=>S.A[q.id]).length;
+  const rows=x.topics.map(u=>{ const l=pool.filter(q=>inTopic(q,u)); return `<button class="chip" data-exu="${u}" ${l.length?"":"disabled"} style="text-align:left">${u}. ${esc(luName(u))} <span style="opacity:.7;font-size:12px">${tried(l)}/${l.length}</span></button>`; }).join("");
+  return `<div class="card" id="examCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap"><h3 style="min-width:0;overflow-wrap:anywhere">${esc(x.title)}</h3><b style="font-size:22px;color:var(--pri)">${left>1?hT("exLeft",left):hT(left?"exTmr":"exToday")}</b></div>
+    <div class="mut small" style="margin:4px 0 12px">${hT("exMeta",esc(examDate(x.date)),pool.length,tried(pool))}</div>
+    ${pool.length?`<button class="btn" id="exGo">${hT("exGo",Math.min(EX_N,pool.length))}</button><div class="mut small" style="margin-top:8px">${hT("exHow")}</div>`:""}
+    <details id="exList" ${S.exOpen?"open":""} style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${hT("exTopics",x.topics.length)}</summary><div class="chips" style="margin:10px 0 0">${rows}</div></details></div>`;
+}
+/* Ten questions: at most half are mistakes due for review, then questions not tried, then the ones answered longest ago. They count as the student's own practice. */
+function examPick(pool){
+  const last={}; S.att.forEach(a=>{last[a.qid]=Math.max(last[a.qid]||0,a.ts)});
+  const due=shuffle(pool.filter(mbDue)).slice(0,EX_N/2), fresh=shuffle(pool.filter(q=>!S.A[q.id])), old=pool.filter(q=>S.A[q.id]&&!due.includes(q)).sort((a,b)=>(last[a.id]||0)-(last[b.id]||0));
+  return [...due,...fresh,...old].slice(0,EX_N);
+}
+function examStart(u){
+  if(!S.exam) return; const list=examPick(examPool(S.exam.topics).filter(q=>!u||inTopic(q,u))); if(!list.length) return;
+  const sn=S.n,sp=S.pool,so=S.order; S.n=0; S.pool="all"; S.order="rnd"; startQuiz(list,"ex"); S.n=sn; S.pool=sp; S.order=so;
+}
+/* Teacher page, only for accounts that see every class (TeachClasses = *) */
+async function loadExams(){
+  const T=S.T;
+  try{ T.exams=(await api("tExamList")).exams||[]; T.exErr=""; }catch(e){ T.exams=null; T.exErr=e.message==="Unknown action"?hT("exOld"):e.srv?tErr(e):t("bootErr"); }
+  if(S.T===T&&S.view==="teacher")render(true);
+}
+const formClasses=n=>(S.T.data?.classes||[]).filter(c=>(c.match(/[1-6]/)||[])[0]===String(n));   // same rule as formOf_ in the backend
+function vExams(){
+  const T=S.T; if(T.exErr) return `<div class="card"><div class="err">${esc(T.exErr)}</div><button class="btn soft" id="exRetry">${hT("retry")}</button></div>`;
+  if(!T.exams) return `<div class="card mut">${t("loading")}</div>`;
+  if(T.exForm) return vExamForm();
+  const rows=T.exams.map(x=>{ const left=examDays(x.date); return `<div class="mbrow" style="flex-wrap:wrap"><div style="flex:1;min-width:min(100%,220px)"><b>${esc(x.title)}</b> <span class="pillst" style="background:var(--na);color:var(--mut)">${left<0?hT("exPast"):left>1?hT("exLeft",left):hT(left?"exTmr":"exToday")}</span>
+    <div class="small mut">${hT("exFormN",x.form)} · ${esc(examDate(x.date))} · ${x.topics.map(u=>u+". "+esc(luName(u))).join(S.lang==="zh"?"、":", ")}</div></div>
+    <button class="btn soft" data-exe="${esc(x.id)}" style="padding:5px 12px;font-size:13px">${hT("hwEdit")}</button><button class="btn soft" data-exx="${esc(x.id)}" style="padding:5px 12px;font-size:13px">${hT("hwDel")}</button></div>`; }).join("");
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>${t("tabExam")}</h3><button class="btn" id="exNew">${hT("exNew")}</button></div>
+    <div class="note">${hT("exIntro")}</div>${rows||`<div class="mut" style="padding:12px 0">${hT("exEmpty")}</div>`}</div>`;
+}
+function vExamForm(){
+  const f=S.T.exForm, inp="padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit";
+  const forms=[1,2,3,4,5,6].filter(n=>n===5||n===f.form||formClasses(n).length);
+  const topics=STRANDS.map(s=>`<div class="strand" style="color:${s.color}">${stName(s)}</div><div class="chips" style="margin:0">${s.units.map(u=>`<button class="chip ${f.topics.has(u)?"on":""}" data-ext="${u}">${u}. ${esc(luName(u))}</button>`).join("")}</div>`).join("");
+  return `<fieldset class="frm" ${f.busy?"disabled":""}><div class="card"><h3>${hT(f.id?"hwEdit":"exNew")}</h3>
+    <div class="label">${hT("exName")}</div><input id="exName" value="${esc(f.title)}" maxlength="40" style="width:100%;${inp}">
+    <div style="display:flex;gap:16px;flex-wrap:wrap"><div><div class="label">${hT("exForm")}</div><select class="sel" id="exForm">${forms.map(n=>`<option value="${n}" ${n===f.form?"selected":""}>${hT("exFormN",n)}</option>`).join("")}</select></div>
+      <div><div class="label">${hT("exDate")}</div><input id="exDate" type="date" value="${esc(f.date)}" style="${inp}"></div></div>
+    <div class="small mut" style="margin-top:6px">${hT("exWho",formClasses(f.form).map(esc).join(S.lang==="zh"?"、":", "))}</div>
+    <div class="label">${hT("exScope")}</div>${topics}<div class="match" style="margin-top:14px">${hT("exPool",examPool([...f.topics]).length)}</div></div>
+  </fieldset><div class="card" style="display:flex;gap:10px"><button class="btn" id="exSave" ${f.busy?"disabled":""}>${f.busy?hT("saving"):t("save")}</button><button class="btn soft" id="exCancel">${hT("hwCancel")}</button></div>`;
+}
+async function saveExam(){
+  const f=S.T.exForm, title=f.title.trim(); if(!title) return toast(hT("exNeedName")); if(!f.date||examDays(f.date)<0) return toast(hT("exNeedDate")); if(!f.topics.size) return toast(hT("exNeedTopic"));
+  await saveForm(f,async T=>{ await api("tExamSave",{id:f.id,form:f.form,title,date:f.date,topics:[...f.topics].sort((a,b)=>a-b)}); if(T.exForm===f)T.exForm=null; toast(hT("hwSaved")); if(S.T===T)await loadExams(); });
+}
+function bindExams(){
+  const T=S.T, f=T.exForm, on=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener("click",ev=>{ev.preventDefault();fn(e)}));
+  if(T.tab!=="exam")return;
+  on("#exRetry",()=>{T.exErr="";render(true);loadExams()});
+  on("#exNew",()=>{T.exForm={id:null,title:"",form:5,date:"",topics:new Set()};render()});
+  on("[data-exe]",e=>{const x=T.exams.find(x=>x.id===e.dataset.exe); if(x){T.exForm={id:x.id,title:x.title,form:x.form,date:x.date,topics:new Set(x.topics)};render()}});
+  on("[data-exx]",async e=>{ if(!window.confirm(hT("exDel")))return; try{await api("tExamDelete",{id:e.dataset.exx})}catch(x){toast(tErr(x))} if(S.T===T)loadExams(); });
+  if(!f||!$("#exName"))return;
+  $("#exName").oninput=e=>{f.title=e.target.value}; $("#exDate").onchange=e=>{f.date=e.target.value}; $("#exForm").onchange=e=>{f.form=+e.target.value;render(true)};
+  on("[data-ext]",e=>{const u=+e.dataset.ext; f.topics.has(u)?f.topics.delete(u):f.topics.add(u); render(true)});
+  on("#exCancel",()=>{T.exForm=null;render(true)}); on("#exSave",saveExam);
 }
 
 /* ============ Teacher groups ============ */
