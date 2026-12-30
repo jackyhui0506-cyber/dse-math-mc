@@ -371,6 +371,8 @@ const HWT={
   weakT:"答得差的題目",weakNone:"暫時未有答對率低於 60% 的題目",weakWho:"答錯：",weakDist:"選項分佈",weakNew:"用這些題目建立新練習",weakNote:"答對率低於 60%（以每位學生最新一次作答計）",weakCorrect:"正確",
   hwWeakSuffix:" — 補底練習",hwHardTitle:"最多人答錯 — 補底練習",hwOnce:"只可做一次（不可重做）",onceTag:"只可做一次",hwDup:"複製",hwDupTitle:" (副本)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`派發「${ti}」\n對象：${tg}\n約 ${n} 位學生 · ${q} 題 · ${lim?lim+" 分鐘":"不限時"} · 截止 ${dd}${once?" · 只可做一次":""}${late?" · "+late:""}\n\n確定派發？`,
   scopeN:c=>`只顯示和統計你任教班別的學生：${c}`,scopeNone:"你的帳戶未設定任教班別，所以暫時看不到學生資料。請聯絡平台管理員。",scopeNo:"這不是你任教的班別或學生，不能查看或更改。",hwOwn:"這份練習不是你發佈的，不能查看。",scopeGrp:"這個組別有學生已不是你任教，不能再派發練習。請建立新組別。",scopeAllMine:"全部任教班別",
+  volT:"每週自願練習人數",volForm:f=>f?`中${"零一二三四五六七八九"[f]||f}`:"其他班別",volLast:"上週",volNow:"本週至今",volOf:(a,b)=>`${b} 人中有 ${a} 人`,volCls:"班別",volN:"人數",volTarget:n=>`虛線：考試前兩星期的目標 ${n}%`,
+  volNote:n=>`一星期內（星期一至日）自選並作答最少 ${n} 題不同題目的學生。老師派發的練習、留空的題目和測試帳號不計算在內。過往各週按現時班別人數計算。`,volBar:(d,p,a,b)=>`${d} 起的一週：${p}%，${b} 人中有 ${a} 人`,
   grpNew:"＋ 新增組別",grpName:"組別名稱",grpMem:n=>`成員（${n}）`,grpEmpty:"未有組別。組別只有你自己睇到，可跨班加入學生。",grpPick:"按班別篩選（再按「全選」可一次加入整班）",grpSearchPh:"搜尋姓名或學號",grpSave:"儲存組別",grpDel:"確定刪除這個組別？已派發的練習將不再包括這個組別的學生。",grpNeedName:"請輸入組別名稱",grpTargets:"派發對象：班別",grpGroupsL:"我的組別",grpOnly:"（組別）",grpUnknown:"（其他老師的組別）",grpAll:"全選",grpNone:"清除",grpShown:n=>`顯示 ${n} 人`,
   rEligible:"應交",rSubmitted:"已交",rMissing:"未交",rAvg:"平均分",rStatus:"狀態",rScore:"分數",rTime:"提交時間",rLate:"遲交",rPartial:(a,b)=>`未完成 ${a}/${b}`,rMiss:"未交",rOk:"已交",rByQ:"各題答對率",rWrong:"最多人揀錯",rStu:"學生成績",rExport:"匯出 CSV",rMissOnly:"只看未交",editNote:"此練習已派發，修改題目後學生會見到新版本。",lockNote:"已有學生開始這份練習，所以題目已鎖定，以免影響成績。仍可更改名稱、對象、時間和其他設定。如要換題，請返回列表按「複製」建立新練習。",hwGone:"這份練習已被刪除，未能儲存。",hwStarted:"已有學生開始這份練習，題目不能再更改，已還原為原本的題目。",saving:"儲存中…"},
  en:{hwCont:"Continue",hwCont2:tm=>tm?`In progress, time ends ${tm}`:"In progress",hwQuit:"Leave this assignment? Your answers stay on this device and you can continue later.",hwQuitT:"Leave this assignment? Your answers stay on this device, but the clock keeps running. If time runs out, it is submitted when you reopen it.",
@@ -386,6 +388,8 @@ const HWT={
   weakT:"Weak questions",weakNone:"No question is below 60% correct yet",weakWho:"Wrong: ",weakDist:"Answer spread",weakNew:"Create a new assignment from these",weakNote:"Correct rate below 60% (latest answer per student)",weakCorrect:"correct",
   hwWeakSuffix:" — review",hwHardTitle:"Hardest questions — review",hwOnce:"One attempt only (no redo)",onceTag:"One attempt only",hwDup:"Copy",hwDupTitle:" (copy)",hwConfirm:(ti,tg,n,q,dd,lim,once,late)=>`Assign “${ti}”\nTo: ${tg}\nAbout ${n} students · ${q} questions · ${lim?lim+" min":"No time limit"} · due ${dd}${once?" · one attempt only":""}${late?" · "+late:""}\n\nProceed?`,
   scopeN:c=>`Showing and counting only students in the classes you teach: ${c}`,scopeNone:"No classes are set for your account yet, so no student data is shown. Please contact the platform administrator.",scopeNo:"This is not a class or student you teach, so you cannot view or change it.",hwOwn:"You did not create this assignment, so you cannot view it.",scopeGrp:"This group has students you no longer teach, so it cannot be given new work. Please create a new group.",scopeAllMine:"All my classes",
+  volT:"Voluntary practice each week",volForm:f=>f?`S${f}`:"Other classes",volLast:"last week",volNow:"this week so far",volOf:(a,b)=>`${a} of ${b} students`,volCls:"Class",volN:"Students",volTarget:n=>`Dashed line: ${n}% target for the two weeks before an exam`,
+  volNote:n=>`Students who chose and answered at least ${n} different questions in a week (Monday to Sunday). Assigned work, blank answers and test accounts are not counted. Past weeks use today's class lists.`,volBar:(d,p,a,b)=>`Week from ${d}: ${p}%, ${a} of ${b} students`,
   grpNew:"+ New group",grpName:"Group name",grpMem:n=>`Members (${n})`,grpEmpty:"No groups yet. Groups are private to you and can mix students from different classes.",grpPick:"Filter by class (then “Select all” adds the whole class)",grpSearchPh:"Search name or ID",grpSave:"Save group",grpDel:"Delete this group? Assignments already sent will no longer include its students.",grpNeedName:"Please enter a group name",grpTargets:"Send to: classes",grpGroupsL:"My groups",grpOnly:"(group)",grpUnknown:"(another teacher's group)",grpAll:"Select all",grpNone:"Clear",grpShown:n=>`${n} shown`,
   rEligible:"Total",rSubmitted:"Submitted",rMissing:"Not submitted",rAvg:"Average",rStatus:"Status",rScore:"Score",rTime:"Submitted at",rLate:"Late",rPartial:(a,b)=>`Incomplete ${a}/${b}`,rMiss:"Not submitted",rOk:"Submitted",rByQ:"Correct rate by question",rWrong:"Most common wrong",rStu:"Student results",rExport:"Export CSV",rMissOnly:"Not submitted only",editNote:"This assignment is already out; students will see the updated version after you save.",lockNote:"A student has already started this assignment, so its questions are locked to protect the results. You can still change the title, students, times and other settings. To use other questions, go back to the list and press Copy.",hwGone:"This assignment has been deleted, so it was not saved.",hwStarted:"A student has already started this assignment, so its questions can no longer be changed. The original questions are back.",saving:"Saving…"}};
 const hT=(k,...a)=>{ const v=HWT[S.lang][k]; return typeof v==="function"?v(...a):v };
@@ -946,6 +950,26 @@ function luBars(rows,key){ // rows: {lu, ok,att} for class; strand-coloured dot
   return rows.map(r=>{ const p=r.att?pct(r.ok,r.att):0; return `<div class="row"><div class="top"><span><span class="dot" style="--sc:${strandOf(r.lu).color}"></span>${r.lu}. ${esc(luName(r.lu))}</span>
     <span class="${r.att?"":"mut small"}" style="${r.att&&p<50?"color:var(--bad)":""}">${r.att?p+"%":"–"}</span></div>
     <div class="bar"><i class="r" style="width:${p}%"></i><i class="w" style="width:${r.att?100-p:0}%"></i></div><div class="mut small">${t("cAns")}: ${r.att}</div></div>`}).join(""); }
+/* Students who practise voluntarily each week. The backend counts them (voluntary_ in Code.gs) per class; an older backend sends nothing and the card is left out. */
+const VOL_TARGET=30, VOL_FORM=5;   // Jacky's target: 30% of S5 in each of the two weeks before an exam
+const formOf=c=>+(String(c).match(/\d/)||[0])[0];   // 5A -> 5
+function volCard(){
+  const T=S.T, v=T.data.voluntary; if(!v||!v.classes.length) return "";
+  const norm=c=>String(c).replace(/\s/g,"").toUpperCase(), forms=[...new Set(v.classes.map(c=>formOf(c.cls)))].sort((a,b)=>a-b);
+  const f=T.cls?formOf(T.cls):forms.includes(T.volForm)?T.volForm:forms.includes(VOL_FORM)?VOL_FORM:forms[forms.length-1];
+  const rows=v.classes.filter(c=>T.cls?c.cls===norm(T.cls):formOf(c.cls)===f); if(!rows.length) return "";
+  const n=rows.reduce((a,c)=>a+c.n,0), done=v.weeks.map((_,i)=>rows.reduce((a,c)=>a+c.done[i],0)), p=done.map(x=>pct(x,n)), L=v.weeks.length-1;
+  const day=ms=>{const d=new Date(ms+8*36e5); return `${d.getUTCDate()}/${d.getUTCMonth()+1}`}, goal=f===VOL_FORM, top=Math.max(goal?VOL_TARGET+10:10,...p), H=110;
+  const tile=(i,l)=>`<div class="tile ${goal&&100*done[i]>=VOL_TARGET*n?"ok":""}"><b>${p[i]}%</b><span>${hT(l)} · ${hT("volOf",done[i],n)}</span></div>`;
+  return `<div class="card" id="vol" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${hT("volT")} · ${T.cls?esc(T.cls):hT("volForm",f)}</h3>
+    ${!T.cls&&forms.length>1?`<div class="chips" style="margin:0">${forms.map(x=>`<button class="chip ${x===f?"on":""}" data-vf="${x}">${hT("volForm",x)}</button>`).join("")}</div>`:""}</div>
+    <div class="tiles" style="margin:12px 0 4px">${tile(L-1,"volLast")}${tile(L,"volNow")}</div>
+    <div style="position:relative">${goal?`<div style="position:absolute;left:0;right:0;bottom:${18+VOL_TARGET/top*H}px;border-top:2px dashed var(--mut);opacity:.6"></div>`:""}
+    <div class="wk" style="height:${H+36}px;position:relative">${p.map((x,i)=>`<div role="img" aria-label="${esc(hT("volBar",day(v.weeks[i]),x,done[i],n))}" title="${esc(hT("volBar",day(v.weeks[i]),x,done[i],n))}"><span style="line-height:18px">${x}%</span><div class="stk" style="flex:none;height:${Math.max(2,x/top*H)}px;background:${x?"var(--pri)":"var(--na)"};${i===L?"opacity:.55":""}"></div><span style="line-height:18px;white-space:nowrap">${day(v.weeks[i])}</span></div>`).join("")}</div></div>
+    ${goal?`<div class="mut small" style="margin-top:6px">${hT("volTarget",VOL_TARGET)}</div>`:""}
+    ${rows.length>1?`<div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr>${[hT("volCls"),hT("volN"),hT("volLast"),hT("volNow")].map(x=>`<th style="cursor:default">${x}</th>`).join("")}</tr></thead><tbody>${rows.map(c=>`<tr><td><b>${esc(c.cls)}</b></td><td>${c.n}</td>${[L-1,L].map(i=>`<td>${pct(c.done[i],c.n)}% <span class="mut small">(${c.done[i]})</span></td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+    <div class="mut small" style="margin-top:8px">${hT("volNote",v.min)}</div></div>`;
+}
 function vTeacher(){
   if(!S.ready) return vWait();
   const T=S.T,d=T.data,sc=scopeOf();
@@ -964,7 +988,7 @@ function vTeacher(){
     const att=d.students.filter(s=>(!s.att||(Date.now()-s.last)>7*864e5||(s.att>=10&&accOf(s)<50)));
     const mx=Math.max(1,...d.daily.map(x=>x.att));
     body=`<div class="tiles" style="margin-bottom:18px"><div class="tile"><b>${o.students}</b><span>${t("tStudents")}</span></div><div class="tile ok"><b>${o.active7}</b><span>${t("tActive")}</span></div>
-      <div class="tile"><b>${o.att}</b><span>${t("tAnswers")}</span></div><div class="tile ok"><b>${o.att?pct(o.ok,o.att):0}%</b><span>${t("tAcc")}</span></div></div>
+      <div class="tile"><b>${o.att}</b><span>${t("tAnswers")}</span></div><div class="tile ok"><b>${o.att?pct(o.ok,o.att):0}%</b><span>${t("tAcc")}</span></div></div>${volCard()}
       <div class="grid"><div class="card bars"><h3>${t("byLUclass")}</h3><div style="margin-top:8px">${lus.length?luBars(lus):`<div class="mut">${t("noData")}</div>`}</div></div>
       <div><div class="card"><h3>${t("activity14")}</h3><div class="wk" style="height:130px">${d.daily.map(x=>`<div><span>${x.att||""}</span><div class="stk" style="height:${x.att?Math.max(6,x.att/mx*88):2}%;${x.att?"":"background:var(--na)"}"><i style="flex:${x.att-x.ok};background:var(--bad)"></i><i style="flex:${x.ok};background:var(--ok)"></i></div><span style="font-size:9px">${esc(x.d)}</span></div>`).join("")}</div></div>
       <div class="card"><h3>${t("needAttn")}</h3>${att.length?att.map(s=>`<div class="mbrow" data-sid="${esc(s.id)}" style="cursor:pointer"><div style="flex:1"><b>${esc(s.name)}</b> <span class="mut small">${esc(s.cls)}</span></div>
@@ -1048,7 +1072,8 @@ function demoTeacherData(cls){
   const lu=lus.map(l=>{const att=Math.floor(n*(2+rnd()*6));return {lu:l,att,ok:Math.floor(att*(.3+rnd()*.6)),n}});
   const hard=S.Q.map(q=>{const att=3+Math.floor(rnd()*n*2);return {id:q.id,lu:q.lu,year:q.year,qno:q.qno,att,ok:Math.floor(att*rnd()*.7),topWrong:"ABCD".replace(q.answer,"")[Math.floor(rnd()*3)],topWrongN:2+Math.floor(rnd()*5)}}).sort((a,b)=>a.ok/a.att-b.ok/b.att).slice(0,8);
   const daily=[...Array(14)].map((_,i)=>{const dt=new Date(now-(13-i)*864e5),att=Math.floor(rnd()*n*4);return {d:`${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`,att,ok:Math.floor(att*(.4+rnd()*.4))}});
-  return {classes:["7A","7B"],cls,totals:{students:n,active7:students.filter(s=>s.att&&now-s.last<7*864e5).length,att:students.reduce((a,s)=>a+s.att,0),ok:students.reduce((a,s)=>a+s.ok,0)},students,lu,hard,daily};
+  return {classes:["7A","7B"],cls,totals:{students:n,active7:students.filter(s=>s.att&&now-s.last<7*864e5).length,att:students.reduce((a,s)=>a+s.att,0),ok:students.reduce((a,s)=>a+s.ok,0)},students,lu,hard,daily,
+    voluntary:{min:10,weeks:[...Array(8)].map((_,i)=>weekStart(now)-(7-i)*7*864e5),classes:["5A","5B","7A","7B"].map(c=>({cls:c,n:25,done:[...Array(8)].map(()=>Math.floor(rnd()*12))}))}};
 }
 function demoTeacherStudent(sid){
   let seed=sid.length*97+5; const rnd=()=>(seed=seed*16807%2147483647)/2147483647, now=Date.now();
@@ -1123,6 +1148,7 @@ function bind(){
     on("#trefresh",()=>{ const T=S.T; loadTeacher(); if(T.tab==="hw")refreshHw(); else T.hwOld=true; });   // hwOld: fetched again when the tab is opened
     on("#texport",exportCSV);
     on("[data-tab]",e=>{S.T.tab=e.dataset.tab;S.T.detail=null;if(S.T.tab==="hw"&&(!S.T.hw||S.T.hwOld))refreshHw(); if((S.T.tab==="hw"||S.T.tab==="groups")&&!S.T.groups)loadGroups();render(true)}); bindHw(); bindGroups();
+    on("[data-vf]",e=>{S.T.volForm=+e.dataset.vf;render(true)});
     on("[data-tsort]",e=>{const k=e.dataset.tsort,o=S.T.sort; S.T.sort={k,d:o.k===k?-o.d:(k==="name"||k==="cls"?1:-1)};render(true)});
     on("[data-sid]",e=>loadStudent(e.dataset.sid)); on("#tback",()=>{S.T.detail=null;render(true)});
     if(S.T.tab!=="hw") on("[data-hwv]",e=>previewQ(e.dataset.hwv));
